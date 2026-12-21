@@ -36,6 +36,12 @@ export const themes: Record<string, { accent: string; paper: string; short: L; f
     field: { es: 'Manufactura', en: 'Manufacturing' },
     method: { es: 'Control estadístico + causa raíz', en: 'SPC + root cause' },
   },
+  'club-lavado': {
+    short: { es: 'Club de lavado', en: 'Wash club' },
+    accent: '#8b7cf6', paper: '#f4eee2',
+    field: { es: 'Lavaderos de autos', en: 'Car washes' },
+    method: { es: 'Inferencia causal (DiD)', en: 'Causal inference (DiD)' },
+  },
 };
 export const fallbackTheme = {
   accent: '#4fd1c5', paper: '#ffffff', short: { es: 'Proyecto', en: 'Project' },

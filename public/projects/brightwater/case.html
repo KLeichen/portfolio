@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brightwater · Caso completo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Mono:wght@400;500&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bw.css">
+<style>
+  html[lang="es"] [data-l="en"], html[lang="en"] [data-l="es"] { display: none !important; }
+  body { font-size: 16px; line-height: 1.65; }
+  .top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--sand) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--rule); }
+  .top .in { max-width: 1080px; margin: 0 auto; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; }
+  .top a { color: var(--ink-2); text-decoration: none; } .top a:hover { color: var(--ink); }
+  .toc { display: flex; gap: 14px; overflow-x: auto; white-space: nowrap; font: 500 12px var(--mono); }
+  .toc a { color: var(--muted); } .toc a.on { color: var(--club); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px 60px; }
+  .hero { padding: 44px 0 26px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 30px; align-items: end; }
+  .hero h1 { font: 800 44px/1.04 var(--head); letter-spacing: -.03em; margin: 10px 0 14px; }
+  .hero h1 em { font-style: normal; color: var(--club); }
+  .hero p.lede { font-size: 18px; color: var(--ink-2); margin: 0; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 12px 14px; }
+  .stat b { display: block; font: 700 26px/1.1 var(--head); color: var(--pos); }
+  .stat span { font-size: 12.5px; color: var(--ink-2); line-height: 1.35; display: block; }
+  section { padding: 34px 0 10px; border-top: 1px solid var(--rule); scroll-margin-top: 60px; }
+  .sec { display: grid; grid-template-columns: 230px 1fr; gap: 34px; }
+  .sec > aside { position: sticky; top: 72px; align-self: start; }
+  .sec > aside .n { font: 500 12px var(--mono); color: var(--club); }
+  .sec > aside h2 { font: 700 24px/1.15 var(--head); letter-spacing: -.02em; margin: 4px 0 8px; }
+  .sec > aside p { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.45; }
+  .body p { margin: 0 0 14px; max-width: 70ch; } .body strong { font-weight: 600; }
+  .fig { margin: 18px 0 22px; padding: 14px 16px 12px; }
+  .fig .cap { font-size: 12.5px; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+  .fig .fh { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .fig h3 { font: 700 15px/1.25 var(--head); margin: 0; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table.t th { text-align: left; font: 600 11px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--rule); padding: 8px 8px 6px; }
+  table.t td { border-bottom: 1px solid var(--grid); padding: 8px; vertical-align: top; }
+  table.t td.num { text-align: right; white-space: nowrap; }
+  .quotes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+  .quote { padding: 12px 14px; } .quote .who { font: 600 10.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .quote q { display: block; font: 700 16px/1.3 var(--head); margin-top: 6px; }
+  .steps { display: flex; gap: 6px; flex-wrap: wrap; }
+  .steps button { border: 1px solid var(--rule); background: var(--card); border-radius: 999px; padding: 5px 12px; font-size: 12.5px; cursor: pointer; transition: background .15s, color .15s; }
+  .steps button[aria-pressed="true"] { background: var(--ink); color: var(--sand); border-color: var(--ink); }
+  .stepTxt { min-height: 48px; font-size: 14px; color: var(--ink-2); background: var(--sand); border-radius: 10px; padding: 9px 12px; margin: 8px 0; }
+  .mult { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .mult .m { background: var(--sand); border-radius: 8px; padding: 4px 6px 2px; cursor: default; border: 1px solid transparent; }
+  .mult .m:hover { border-color: var(--ink-2); }
+  .mult .m .l { font: 500 10px/1.2 var(--mono); color: var(--ink-2); display: flex; justify-content: space-between; }
+  .callout { border-left: 3px solid var(--club); background: var(--club-soft); padding: 10px 14px; border-radius: 0 10px 10px 0; margin: 14px 0; font-size: 14.5px; }
+  .callout.warn { border-color: var(--sun); background: #fbf1dc; }
+  code { font: 13px var(--mono); background: var(--sand-2); padding: 1px 5px; border-radius: 4px; }
+  .eq { font: 14px var(--mono); background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; margin: 12px 0; overflow-x: auto; }
+  .foot { font-size: 12px; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 14px; margin-top: 30px; }
+  @media (max-width: 900px) { .hero, .sec { grid-template-columns: 1fr; } .sec > aside { position: static; } .quotes { grid-template-columns: 1fr; } .mult { grid-template-columns: repeat(3, 1fr); } .hero h1 { font-size: 34px; } }
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <a id="back" href="#"></a>
+  <nav class="toc" id="toc"></nav>
+</div></div>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <div class="kicker">Brightwater Car Wash · <span data-l="es">inferencia causal · diferencia en diferencias</span><span data-l="en">causal inference · difference in differences</span></div>
+      <h1 data-l="es">¿El club de lavado <em>hizo plata</em>, o solo lo parece?</h1>
+      <h1 data-l="en">Did the wash club <em>make money</em>, or does it just look that way?</h1>
+      <p class="lede" data-l="es">Una cadena de 22 lavaderos en Phoenix lanzó una membresía mensual en 12 sedes. El dueño, los encargados y finanzas tenían tres números distintos. Este es el caso completo: cómo separé el efecto del club de todo lo demás que pasó en 2026, y si conviene llevarlo a las 10 sedes que faltan.</p>
+      <p class="lede" data-l="en">A chain of 22 car washes in Phoenix launched a monthly membership at 12 sites. The owner, the site managers and finance had three different numbers. This is the full case: how I separated the club's effect from everything else that happened in 2026, and whether it should go to the last 10 sites.</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <section id="s1"><div class="sec">
+    <aside><div class="n">01</div><h2 data-l="es">El problema</h2><h2 data-l="en">The problem</h2><p data-l="es">Tres afirmaciones, una decisión de expansión.</p><p data-l="en">Three claims, one rollout decision.</p></aside>
+    <div class="body">
+      <p data-l="es">En mayo de 2026 Brightwater lanzó el <strong>Unlimited Wash Club</strong>: US$24,99 (Basic) o US$39,99 (Ultimate) por mes, lavados ilimitados en tu sede. Primero en 7 sedes (las más concurridas, elegidas por el dueño), el 15 de agosto en 5 más, y 10 sedes siguen sin club. El dueño quiere llevarlo a las 10 restantes a principios de 2027, a US$6.000 por sede más US$450 por mes de software. Antes de gastar, la VP de Operaciones, Alana, necesitaba saber qué hizo el club <strong>en dólares</strong>.</p>
+      <p data-l="en">In May 2026 Brightwater launched the <strong>Unlimited Wash Club</strong>: $24.99 (Basic) or $39.99 (Ultimate) a month for unlimited washes at your home site. First at 7 sites (the busiest, picked by the owner), 5 more on 15 August, and 10 sites still don't have it. The owner wants it at the last 10 in early 2027, at $6,000 per site plus $450 a month of software. Before spending, Alana, the VP of Operations, needed to know what the club did <strong>in dollars</strong>.</p>
+      <div class="quotes">
+        <div class="card quote"><div class="who">Hank · <span data-l="es">dueño</span><span data-l="en">owner</span></div><q data-l="es">Las sedes con club subieron 21% contra el verano pasado.</q><q data-l="en">Club sites are up 21% on last summer.</q></div>
+        <div class="card quote"><div class="who" data-l="es">Encargados de sede</div><div class="who" data-l="en">Site managers</div><q data-l="es">Bajaron los lavados sueltos. El club se come las ventas.</q><q data-l="en">Single washes are down. The club eats our sales.</q></div>
+        <div class="card quote"><div class="who" data-l="es">Finanzas</div><div class="who" data-l="en">Finance</div><q data-l="es">Comparado con las otras sedes, el club sumó 16 puntos.</q><q data-l="en">Against the other sites, the club added 16 points.</q></div>
+      </div>
+      <p data-l="es">No pueden tener razón los tres. Además, 2026 no fue un año tranquilo: subieron los precios en enero, abrió una cadena competidora, una sede tuvo obras en la calle durante 10 meses y otra cerró seis semanas. Cualquier comparación ingenua mezcla el club con todo eso.</p>
+      <p data-l="en">They can't all be right. And 2026 wasn't a quiet year: prices went up in January, a competitor chain opened, one site had road works out front for 10 months and another closed for six weeks. Any naive comparison mixes the club with all of that.</p>
+    </div>
+  </div></section>
+
+  <section id="s2"><div class="sec">
+    <aside><div class="n">02</div><h2 data-l="es">Datos: qué estaba roto</h2><h2 data-l="en">Data: what was broken</h2><p data-l="es">Dos sistemas, dos formatos y varias sorpresas.</p><p data-l="en">Two systems, two formats and a few surprises.</p></aside>
+    <div class="body">
+      <p data-l="es">Seis archivos: ventas diarias del POS por sede y paquete (61.480 filas), facturación de la membresía (de otra empresa, con los nombres de sede tipeados a mano), fechas de lanzamiento, sedes con coordenadas, clima por zona y locales de la competencia. Los lavados de socios entran al POS a US$0: la plata del club está <strong>solo</strong> en la facturación. Sin unir las dos fuentes, el club parece una pérdida.</p>
+      <p data-l="en">Six files: daily POS sales by site and package (61,480 rows), membership billing (from another company, with site names typed by hand), launch dates, sites with coordinates, weather by zone and competitor locations. Member washes ring up at $0 in the POS: the club's money is <strong>only</strong> in the billing file. Without joining the two, the club looks like a loss.</p>
+      <div class="card fig"><table class="t" id="auditT"></table><div class="cap" data-l="es">Todo el arreglo vive en un módulo compartido (<code>brightwater.py</code>) para que cada notebook use exactamente la misma tabla.</div><div class="cap" data-l="en">All fixes live in one shared module (<code>brightwater.py</code>) so every notebook uses exactly the same table.</div></div>
+      <p data-l="es">El paso más útil fue mirar cada sede <strong>contra el promedio de las sedes sin club</strong>. Así lo que es común a toda la cadena (estación, clima, precios) se cancela y aparece lo que le pasó solo a esa sede. Pasá el mouse por cada mini gráfico:</p>
+      <p data-l="en">The most useful step was looking at each site <strong>against the no-club average</strong>. That cancels what's common to the whole chain (season, weather, prices) and shows what happened to that site alone. Hover each small chart:</p>
+      <div class="card fig"><div class="fh"><h3 data-l="es">Autos por día, relativo al promedio sin club (1 = mismo peso que a inicios de 2025)</h3><h3 data-l="en">Cars per day, relative to the no-club average (1 = same share as early 2025)</h3></div><div class="mult" id="mult"></div>
+        <div class="legend" style="margin-top:8px" id="multLeg"></div></div>
+      <div class="callout warn" data-l="es"><strong>Ahwatukee (BW-14)</strong> es la trampa más grande: obras en Ray Rd de junio 2025 a abril 2026 le sacaron ~30% de los autos, y reabrió tres semanas antes de lanzar el club. Comparada contra su verano 2025, cualquier cosa parece un éxito.</div>
+      <div class="callout warn" data-l="en"><strong>Ahwatukee (BW-14)</strong> is the biggest trap: road works on Ray Rd from June 2025 to April 2026 took ~30% of its cars, and it reopened three weeks before the club launched. Compared with its summer 2025, anything looks like a success.</div>
+    </div>
+  </div></section>
+
+  <section id="s3"><div class="sec">
+    <aside><div class="n">03</div><h2 data-l="es">Por qué los tres números engañan</h2><h2 data-l="en">Why the three numbers mislead</h2><p data-l="es">La aritmética está bien. La comparación, no.</p><p data-l="en">The arithmetic is fine. The comparison isn't.</p></aside>
+    <div class="body">
+      <p data-l="es">Reproduje las tres cifras exactamente como se hicieron (las 7 sedes de mayo, junio a octubre de 2026 contra 2025): <strong>+20,8%</strong>, <strong>−6,4%</strong> de lavados sueltos y <strong>+16 puntos</strong>. Los números son correctos. El problema es contra qué se comparan.</p>
+      <p data-l="en">I reproduced all three exactly as they were built (the 7 May sites, June to October 2026 vs 2025): <strong>+20.8%</strong>, <strong>−6.4%</strong> single washes and <strong>+16 points</strong>. The numbers are right. The problem is what they're compared against.</p>
+      <div class="card fig"><div class="fh"><h3 data-l="es">El +21% de Hank, desarmado</h3><h3 data-l="en">Hank's +21%, taken apart</h3></div><div id="decomp"></div>
+        <div class="cap" data-l="es">“Toda la cadena” = lo que crecieron las 8 sedes sin club que no tuvieron obras ni competencia nueva (incluye la suba de US$1 y el clima). Pasá el mouse por cada tramo.</div><div class="cap" data-l="en">“Whole chain” = what the 8 no-club sites without road works or a new competitor grew (includes the $1 price rise and weather). Hover each segment.</div></div>
+      <p data-l="es"><strong>Finanzas</strong> tuvo la idea correcta (restar el crecimiento de las sedes sin club es una diferencia en diferencias), pero con insumos contaminados: Ahwatukee infla el lado del club y Splash Express, que abrió en junio al lado de dos sedes de comparación, desinfla el otro lado. Corrigiendo solo eso, los 16 puntos pasan a <strong>~8</strong>. <strong>Los encargados</strong> tienen razón en que bajan los sueltos, pero miran solo una mitad de la cuenta (sección 07).</p>
+      <p data-l="en"><strong>Finance</strong> had the right idea (subtracting the no-club sites' growth is a difference in differences), but with contaminated inputs: Ahwatukee inflates the club side and Splash Express, which opened next to two comparison sites in June, deflates the other side. Fixing just that takes 16 points to <strong>~8</strong>. <strong>The managers</strong> are right that singles are down, but they're looking at half the ledger (section 07).</p>
+    </div>
+  </div></section>
+
+  <section id="s4"><div class="sec">
+    <aside><div class="n">04</div><h2 data-l="es">La idea: un gemelo sin club</h2><h2 data-l="en">The idea: a no-club twin</h2><p data-l="es">Diferencia en diferencias, versión imputación.</p><p data-l="en">Difference in differences, imputation version.</p></aside>
+    <div class="body">
+      <p data-l="es">La pregunta causal es: <em>¿cuánto habría vendido cada sede con club si no hubiera tenido el club?</em> Ese número no existe, hay que estimarlo. Las sedes sin club viven los mismos precios, la misma ola de calor y los mismos monzones, así que dicen cómo se movió “todo lo demás”. Para que eso valga, antes del lanzamiento los dos grupos tienen que haberse movido juntos.</p>
+      <p data-l="en">The causal question is: <em>how much would each club site have sold if it had never had the club?</em> That number doesn't exist; it has to be estimated. The no-club sites live through the same prices, the same heat and the same monsoons, so they tell us how “everything else” moved. For that to hold, the two groups must have moved together before the launch.</p>
+      <div class="card fig"><div class="fh"><h3 data-l="es">Diferencia de ingresos contra las sedes sin club (%)</h3><h3 data-l="en">Revenue gap vs no-club sites (%)</h3></div><div id="gap"></div>
+        <div class="cap" data-l="es">16 meses planos (dentro de ±2%) antes del lanzamiento, una temporada alta y un verano completos. Después, la brecha se abre. Las sedes elegidas eran las más grandes, pero eso no importa: cada sede se compara contra sí misma.</div><div class="cap" data-l="en">16 flat months (within ±2%) before launch, through a full busy season and a full summer. Then the gap opens. The chosen sites were the biggest, but that doesn't matter: each site is compared with itself.</div></div>
+      <p data-l="es">El modelo es simple a propósito. Con todos los meses <strong>sin club</strong> (las sedes que nunca lo tuvieron, y las que sí, antes de lanzarlo) ajusto:</p>
+      <p data-l="en">The model is simple on purpose. Using every month <strong>without the club</strong> (the sites that never had it, plus the club sites before launch) I fit:</p>
+      <div class="eq">log(ingresos<sub>sede, mes</sub>) = efecto_sede + efecto_mes + ε</div>
+      <p data-l="es">El efecto de sede captura que cada lavadero tiene su tamaño; el de mes, todo lo que golpeó a la cadena entera ese mes. Con eso predigo cada mes con club “como si no lo tuviera”, y el efecto es <strong>real − predicho</strong>. Es el estimador de imputación de Borusyak, Jaravel y Spiess (2024). Lo elegí sobre la regresión clásica con un dummy de club porque, con dos fechas de lanzamiento y un efecto que crece mes a mes, la regresión clásica usa sedes ya tratadas como comparación y puede sesgar el promedio. Las bandas salen de re-estimar 999 veces remuestreando sedes enteras.</p>
+      <p data-l="en">The site effect captures that each car wash has its own size; the month effect, everything that hit the whole chain that month. With that I predict each club month “as if it didn't have the club”, and the effect is <strong>actual − predicted</strong>. It's the imputation estimator of Borusyak, Jaravel and Spiess (2024). I chose it over the classic regression with a club dummy because, with two launch dates and an effect that grows month by month, the classic regression uses already-treated sites as comparisons and can bias the average. The bands come from re-estimating 999 times, resampling whole sites.</p>
+      <div class="card fig"><div class="fh"><h3 data-l="es">Paso a paso, en una sede (Mesa Main St)</h3><h3 data-l="en">Step by step, at one site (Mesa Main St)</h3><div class="steps" id="steps"></div></div>
+        <div class="stepTxt" id="stepTxt"></div><div id="stepper"></div></div>
+      <p data-l="es"><strong>Qué saqué de la comparación y por qué:</strong> Ahwatukee durante las obras (usa enero-mayo 2025 como base), Surprise mientras estuvo cerrada, Gilbert Val Vista y Glendale desde que tienen un Splash al lado, Tempe Baseline entera (lanzó el club y le abrió Splash a 1 km con tres semanas de diferencia: imposible separarlos) y agosto de la ola 2 (club solo medio mes).</p>
+      <p data-l="en"><strong>What I removed from the comparison and why:</strong> Ahwatukee during the road works (it uses Jan-May 2025 as its baseline), Surprise while closed, Gilbert Val Vista and Glendale once they had a Splash next door, all of Tempe Baseline (club launch and a Splash 1 km away three weeks apart: impossible to separate) and wave 2's August (club live only half the month).</p>
+    </div>
+  </div></section>
+
+  <section id="s5"><div class="sec">
+    <aside><div class="n">05</div><h2 data-l="es">Qué hizo el club</h2><h2 data-l="en">What the club did</h2><p data-l="es">Con rango, y mes a mes desde el lanzamiento.</p><p data-l="en">With a range, and month by month since launch.</p></aside>
+    <div class="body">
+      <div class="card fig"><table class="t" id="attT"></table><div class="cap" data-l="es">Por sede con club, por mes, promediado sobre todos los meses con club hasta noviembre 2026. Rango = 95% del bootstrap por sede.</div><div class="cap" data-l="en">Per club site, per month, averaged over every club month to November 2026. Range = 95% site bootstrap.</div></div>
+      <div class="card fig"><div class="fh"><h3 data-l="es">Efecto por meses desde el lanzamiento</h3><h3 data-l="en">Effect by months since launch</h3><div class="seg" id="evSeg"></div></div><div id="event"></div>
+        <div class="cap" data-l="es">Antes: cero. Mes 0: cae (el primer mes cuesta US$1 y los socios dejan de comprar sueltos ya). Después rampa hasta +US$21-28k de ingresos por mes. Los meses 4-6 son solo de la ola 1 (7 sedes).</div><div class="cap" data-l="en">Before: zero. Month 0: dips (the first month costs $1 and members stop buying singles right away). Then a ramp to +$21-28k revenue a month. Months 4-6 are wave 1 only (7 sites).</div></div>
+      <p data-l="es">Todas las sedes con club dan positivo. Las de la ola 2 van más abajo sobre todo porque están más temprano en la rampa. Queen Creek y Bell Rd son las más lentas: hay que mirarlas.</p>
+      <p data-l="en">Every club site is positive. Wave 2 sites are lower mostly because they're earlier in the ramp. Queen Creek and Bell Rd are the slowest: worth watching.</p>
+    </div>
+  </div></section>
+
+  <section id="s6"><div class="sec">
+    <aside><div class="n">06</div><h2 data-l="es">¿Y si me equivoco?</h2><h2 data-l="en">What if I'm wrong?</h2><p data-l="es">Placebos y cambios de a una decisión.</p><p data-l="en">Placebos and one-choice-at-a-time changes.</p></aside>
+    <div class="body">
+      <p data-l="es">Un método que siempre encuentra efecto no sirve. Por eso lo puse a prueba donde <strong>no debería</strong> encontrar nada: (1) simulé un lanzamiento falso un año antes, en las mismas sedes y fechas, usando solo datos previos: da <strong id="pl1"></strong>; (2) “lancé” un club falso en cada combinación posible de 4 de las 8 sedes sin club limpias (70 combinaciones):</p>
+      <p data-l="en">A method that always finds an effect is useless. So I tested it where it <strong>shouldn't</strong> find anything: (1) a fake launch a year earlier at the same sites and dates, using only earlier data: it gives <strong id="pl1e"></strong>; (2) a fake club “launched” at every possible group of 4 of the 8 clean no-club sites (70 combinations):</p>
+      <div class="card fig"><div class="fh"><h3 data-l="es">Efectos falsos vs el real</h3><h3 data-l="en">Fake effects vs the real one</h3></div><div id="placebo"></div></div>
+      <div class="card fig"><div class="fh"><h3 data-l="es">Cambiando una decisión a la vez</h3><h3 data-l="en">Changing one choice at a time</h3></div><div id="robust"></div>
+        <div class="cap" data-l="es">Los puntos naranjas usan comparaciones contaminadas y suben a ~US$20k: de ahí vienen las cifras infladas. Sacar una sede de comparación cualquiera mueve el resultado menos de US$400. Agregar el clima por zona: US$15,6k. Regresión clásica de efectos fijos: +5,5%.</div><div class="cap" data-l="en">Orange dots use contaminated comparisons and jump to ~$20k: that's where the inflated claims come from. Dropping any single comparison site moves the result by less than $400. Adding zone weather: $15.6k. Classic two-way fixed-effects regression: +5.5%.</div></div>
+    </div>
+  </div></section>
+
+  <section id="s7"><div class="sec">
+    <aside><div class="n">07</div><h2 data-l="es">De ingresos a ganancia</h2><h2 data-l="en">From revenue to profit</h2><p data-l="es">Cada lavado cuesta US$1,40, incluso los “gratis”.</p><p data-l="en">Every wash costs $1.40, even the “free” ones.</p></aside>
+    <div class="body">
+      <p data-l="es">Los encargados vieron una mitad: se pierden lavados sueltos. La otra mitad son las cuotas, que se cobran llueva o no, y las visitas nuevas. Un mes típico (mes 3 en adelante) en una sede con club:</p>
+      <p data-l="en">The managers saw one half: single washes are lost. The other half is the fees, collected rain or shine, and the new visits. A typical month (month 3 onward) at a club site:</p>
+      <div class="card fig"><div id="bridge"></div><div class="cap" id="bridgeCap"></div></div>
+      <div class="card fig"><div class="fh"><h3 data-l="es">Recupero de los US$6.000 del lanzamiento</h3><h3 data-l="en">Paying back the $6,000 launch</h3></div><div id="payback"></div>
+        <div class="cap" data-l="es">Margen acumulado por sede, neto de software. El mes del lanzamiento pierde; al final del mes 2 ya se pagó.</div><div class="cap" data-l="en">Cumulative contribution per site, after software. The launch month loses money; by the end of month 2 it's paid back.</div></div>
+    </div>
+  </div></section>
+
+  <section id="s8"><div class="sec">
+    <aside><div class="n">08</div><h2 data-l="es">La decisión</h2><h2 data-l="en">The decision</h2><p data-l="es">Sí a las express; flex escalonadas.</p><p data-l="en">Yes to express; flex staggered.</p></aside>
+    <div class="body">
+      <p data-l="es">Proyecté el primer año de cada una de las 10 sedes que faltan usando su propio 2026 mes a mes como base, el efecto medido por mes desde el lanzamiento, y US$6.000 + 12 × US$450 de costo:</p>
+      <p data-l="en">I projected the first year at each of the last 10 sites using its own 2026 months as the baseline, the effect measured by month since launch, and $6,000 + 12 × $450 of cost:</p>
+      <div class="card fig"><table class="t" id="scenT"></table></div>
+      <p data-l="es"><strong>El gran desconocido son las sedes flex</strong> (las que también hacen interiores): las cuatro están en el grupo sin club, así que no hay ni un dato de cómo funciona ahí. No inventé un número: el punto de equilibrio es un aumento de apenas <strong>0,6%</strong> y la peor pérdida posible ronda US$11k por sede. Si se lanzan las 10 juntas, no queda nadie contra quien comparar. Por eso recomendé escalonarlas:</p>
+      <p data-l="en"><strong>The big unknown is the flex sites</strong> (the ones that also do interiors): all four are in the no-club group, so there's no data at all on how it works there. I didn't make up a number: break-even is a lift of just <strong>0.6%</strong> and the worst possible loss is about $11k per site. If all 10 launch together, there's nothing left to compare against. So I recommended staggering them:</p>
+      <div class="card fig"><div id="plan"></div><div class="cap" data-l="es">Buckeye va en el primer grupo para estar instalado antes de que Splash Express abra al lado en febrero. Si las dos primeras flex no están claramente arriba de la tendencia a los 4 meses, se frena ahí.</div><div class="cap" data-l="en">Buckeye goes first so it's in place before Splash Express opens next door in February. If the first two flex sites aren't clearly above trend after 4 months, stop there.</div></div>
+      <div class="callout" data-l="es"><strong>Resultado:</strong> la clienta aprobó el análisis sin cambios y lo llevó al dueño con el resumen de una página: el club deja <strong>~US$16k de margen por sede por mes</strong> una vez asentado, ya ganó <strong>US$554k</strong> netos, y la expansión a las 6 express suma <strong>~US$600k</strong> en el primer año.</div>
+      <div class="callout" data-l="en"><strong>Outcome:</strong> the client signed off with no changes and took it to the owner with the one-page summary: the club leaves <strong>~$16k of contribution per site per month</strong> once settled, has already made <strong>$554k</strong> net, and rolling it out to the 6 express sites adds <strong>~$600k</strong> in year one.</div>
+    </div>
+  </div></section>
+
+  <section id="s9"><div class="sec">
+    <aside><div class="n">09</div><h2 data-l="es">Límites y próximos pasos</h2><h2 data-l="en">Limits and next steps</h2></aside>
+    <div class="body">
+      <ul data-l="es" style="margin:0 0 14px;padding-left:20px"><li style="margin-bottom:6px">Solo 7 sedes llevan más de 4 meses con club: el efecto “estable” puede moverse.</li><li style="margin-bottom:6px">Los lanzamientos medidos fueron en temporada baja (mayo y agosto); enero es temporada alta.</li><li style="margin-bottom:6px">No hay datos de interiores, así que en las flex el club podría ayudar o restar ventas de interiores.</li><li style="margin-bottom:6px">No sé cuántos socios se dan de baja con el tiempo: con 12 meses más de facturación se puede modelar la permanencia (análisis de supervivencia) y valuar un socio a vida completa.</li></ul>
+      <ul data-l="en" style="margin:0 0 14px;padding-left:20px"><li style="margin-bottom:6px">Only 7 sites have more than 4 months of club: the “steady” effect may still move.</li><li style="margin-bottom:6px">The launches measured were in the slow season (May and August); January is the busy season.</li><li style="margin-bottom:6px">There's no interior data, so at flex sites the club could help or hurt interior sales.</li><li style="margin-bottom:6px">I don't know how many members cancel over time: with 12 more months of billing, retention can be modelled (survival analysis) to value a member over their lifetime.</li></ul>
+      <p class="foot" data-l="es">Escenario simulado de cliente: Brightwater Car Wash, sus personas y sus datos son ficticios, creados para practicar. Python (pandas, NumPy, statsmodels, matplotlib) en 8 notebooks; esta página y la herramienta interactiva usan los resultados exportados.</p>
+      <p class="foot" data-l="en">Simulated client scenario: Brightwater Car Wash, its people and its data are fictional, created for practice. Python (pandas, NumPy, statsmodels, matplotlib) in 8 notebooks; this page and the interactive tool use the exported results.</p>
+    </div>
+  </div></section>
+</div>
+<script src="common.js"></script>
+<script src="case.js"></script>
+</body>
+</html>

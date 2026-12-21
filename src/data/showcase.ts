@@ -36,6 +36,12 @@ export const themes: Record<string, { accent: string; paper: string; short: L; f
     field: { es: 'Manufactura', en: 'Manufacturing' },
     method: { es: 'Control estadístico + causa raíz', en: 'SPC + root cause' },
   },
+  'staffing-enfermeria': {
+    short: { es: 'Hospital', en: 'Hospital' },
+    accent: '#14b8a6', paper: '#f3f5f2',
+    field: { es: 'Salud', en: 'Healthcare' },
+    method: { es: 'Optimización + análisis de costos', en: 'Optimisation + cost analysis' },
+  },
   'club-lavado': {
     short: { es: 'Club de lavado', en: 'Wash club' },
     accent: '#8b7cf6', paper: '#f4eee2',

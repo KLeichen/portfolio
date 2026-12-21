@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tallpine · pricing case study</title>
+<meta name="description" content="Caso completo: tests de precios aleatorios, elasticidad por tamaño de unidad, aumentos de alquiler y un plan de precios 2027 en dólares (escenario simulado).">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Condensed:wght@500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tp.css">
+<style>
+  body { font-size: 16.5px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+  .prose { max-width: 730px; }
+  nav.top { position: sticky; top: 0; z-index: 20; }
+  nav.top .wrap { display: flex; align-items: center; gap: 14px; height: 50px; }
+  nav.top .home { font: 500 13px var(--mono); color: #f3efe6; text-decoration: none; white-space: nowrap; }
+  nav.top .tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+  nav.top .tabs::-webkit-scrollbar { display: none; }
+  nav.top .tabs a { font-size: 13.5px; color: #d9d2c2; text-decoration: none; padding: 5px 9px; border-radius: 5px; white-space: nowrap; }
+  nav.top .tabs a.on { background: var(--amber); color: #1b1208; }
+  nav.top .lang { font: 500 12px var(--mono); color: #f3efe6; text-decoration: none; border: 1px solid rgba(255,255,255,.35); border-radius: 5px; padding: 3px 7px; }
+  .hero { padding: 56px 0 36px; }
+  .hero h1 { font: 700 clamp(36px, 6vw, 64px)/.98 var(--cond); text-transform: uppercase; letter-spacing: .005em; margin: 16px 0 18px; max-width: 920px; }
+  .hero .lede { font-size: 19.5px; color: var(--ink-2); max-width: 780px; margin: 0; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 30px; }
+  .kpi { padding: 14px 16px; border-top: 4px solid var(--amber); }
+  .kpi b { display: block; font: 700 34px/1.05 var(--cond); }
+  .kpi span { font-size: 13.5px; color: var(--ink-2); display: block; margin-top: 4px; }
+  .note { font-size: 13px; color: var(--muted); font-style: italic; }
+  section { padding: 58px 0 6px; scroll-margin-top: 54px; }
+  .sh { display: flex; gap: 14px; align-items: baseline; border-top: 3px solid var(--ink); padding-top: 12px; margin-bottom: 10px; }
+  .sh .n { font: 500 13px var(--mono); color: var(--amber); background: var(--ink); padding: 3px 7px; border-radius: 4px; }
+  h2 { font: 700 clamp(28px, 3.6vw, 38px)/1.05 var(--cond); margin: 0; text-transform: uppercase; }
+  h3 { font: 600 20px/1.25 var(--sans); margin: 34px 0 8px; }
+  p { margin: 10px 0; }
+  .prose p, .prose li { color: #2d3a33; }
+  .fig { margin: 18px 0 8px; padding: 16px 16px 12px; }
+  .fig h4 { margin: 0 0 4px; font: 600 14.5px var(--sans); }
+  .fig .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+  .fig .cap { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .ctrl { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 6px 0 10px; font-size: 13px; color: var(--ink-2); }
+  .ctrl select { font: 14px var(--sans); padding: 5px 8px; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .row2 > * { min-width: 0; }
+  .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; } .row3 > * { min-width: 0; }
+  .quote { font: italic 19px/1.5 var(--sans); color: var(--ink-2); border-left: 4px solid var(--amber); padding: 4px 0 4px 18px; margin: 20px 0; max-width: 780px; }
+  .quote cite { display: block; font: 400 12.5px var(--mono); font-style: normal; color: var(--muted); margin-top: 6px; }
+  .callout { background: var(--card); border: 1px solid var(--rule); border-left: 4px solid var(--pine); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .callout.amber { border-left-color: var(--amber); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { font: 500 11.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  td.n, th.n { text-align: right; font-family: var(--mono); white-space: nowrap; }
+  .tbl { overflow-x: auto; }
+  .chips { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+  .chip { padding: 10px 14px; min-width: 150px; }
+  .chip b { display: block; font: 700 26px var(--cond); }
+  .chip span { font-size: 12.5px; color: var(--ink-2); }
+  .formula { font: 14.5px var(--mono); background: var(--card); border: 1px dashed var(--rule); border-radius: 8px; padding: 10px 14px; margin: 12px 0; overflow-x: auto; white-space: nowrap; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding: 6px 0 6px 40px; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 5px; width: 26px; height: 26px; border-radius: 50%; background: var(--pine); color: #f3efe6; font: 600 13px/26px var(--mono); text-align: center; }
+  .calc { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .calc div { padding: 10px 12px; } .calc b { display: block; font: 700 26px var(--cond); }
+  .cta { display: inline-block; margin-top: 10px; background: var(--amber); color: #1b1208; font-weight: 600; text-decoration: none; padding: 9px 14px; border-radius: 7px; }
+  footer { margin: 70px 0 30px; padding-top: 14px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  @media (max-width: 860px) { .kpis { grid-template-columns: 1fr 1fr; } .row2, .row3, .calc { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav class="top door"><div class="wrap"><a class="home" id="home" href="/">← Kevin Leichen</a><div class="tabs" id="tabs"></div><a class="lang" id="lang"></a></div></nav>
+<main class="wrap" id="app"></main>
+<script src="kit.js"></script>
+<script src="case.js"></script>
+</body>
+</html>

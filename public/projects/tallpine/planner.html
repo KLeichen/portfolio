@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tallpine · rate desk 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tp.css">
+<style>
+  body { background: var(--paper); }
+  .top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 18px; }
+  .top h1 { font: 700 21px/1 var(--cond); letter-spacing: .02em; margin: 0; text-transform: uppercase; }
+  .top h1 small { font: 500 12px var(--mono); letter-spacing: .06em; opacity: .75; margin-left: 8px; text-transform: none; }
+  .top .sp { flex: 1; }
+  .top .seg { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.25); }
+  .top .seg button { color: #e9e3d6; }
+  .top .seg button.on { background: var(--amber); color: #1b1208; }
+  .top label { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
+  main { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 14px; padding: 14px 18px 16px; }
+  .units { padding: 4px 0; }
+  .u { display: grid; grid-template-columns: 74px 1fr 64px; gap: 2px 12px; align-items: center; padding: 8px 14px; border-bottom: 1px dashed var(--grid); }
+  .u:last-child { border-bottom: 0; }
+  .u .name { font: 700 20px/1 var(--cond); }
+  .u .name span { display: block; font: 500 10.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; margin-top: 3px; }
+  .u input { width: 100%; margin: 0; }
+  .u .chg { font: 500 15px var(--mono); text-align: right; }
+  .u .meta { grid-column: 2 / 4; display: grid; grid-template-columns: 1.1fr 1.4fr 1fr; gap: 10px; font-size: 12px; color: var(--ink-2); align-items: center; }
+  .u .meta b { font: 500 12.5px var(--mono); color: var(--ink); }
+  .occbar { position: relative; height: 8px; border-radius: 4px; background: var(--paper-2); }
+  .occbar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+  .occbar em { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--bad); left: 95%; }
+  .occbar s { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ink); opacity: .35; }
+  .inc { padding: 12px 14px; margin-top: 12px; display: grid; grid-template-columns: 74px 1fr 64px; gap: 4px 12px; align-items: center; }
+  .inc .name { font: 700 15px/1.05 var(--cond); text-transform: uppercase; }
+  .inc .meta { grid-column: 2 / 4; font-size: 12px; color: var(--ink-2); }
+  .inc .meta b { font: 500 12.5px var(--mono); color: var(--ink); }
+  .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .kpi { padding: 10px 14px; }
+  .kpi .l { font: 500 10.5px var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+  .kpi .v { font: 700 30px/1.1 var(--cond); margin-top: 2px; }
+  .kpi .s { font-size: 12px; color: var(--ink-2); }
+  .kpi.ok .v { color: var(--good); } .kpi.bad .v { color: var(--bad); }
+  .kpi.bad { border-color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad); }
+  .box { padding: 12px 14px 8px; margin-top: 10px; }
+  .box h3 { margin: 0 0 6px; font: 600 13.5px var(--sans); display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .box h3 span { font: 400 11.5px var(--sans); color: var(--muted); }
+  .heat { display: grid; grid-template-columns: 74px repeat(6, 1fr); gap: 2px; font: 500 10.5px var(--mono); }
+  .heat div { height: 15px; border-radius: 2px; display: flex; align-items: center; justify-content: center; color: var(--ink-2); }
+  .heat .h { background: none; height: auto; padding-bottom: 2px; }
+  .heat .r { justify-content: flex-start; background: none; font-family: var(--sans); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 15px; }
+  .presets { display: flex; gap: 6px; }
+  .presets button { border: 1px solid rgba(255,255,255,.35); background: transparent; color: #f3efe6; border-radius: 6px; padding: 5px 9px; font: 500 12px var(--sans); cursor: pointer; }
+  .presets button:hover { background: rgba(255,255,255,.1); }
+  .presets button.on { background: #f3efe6; color: var(--pine); }
+  .foot { font-size: 11.5px; color: var(--muted); padding: 0 18px 14px; }
+  @media (max-width: 820px) { main { grid-template-columns: 1fr; } .u .meta { grid-template-columns: 1fr 1fr; } .u .meta .o { grid-column: 1 / 3; grid-row: 2; } .u .meta .d br { display: none; } }
+</style>
+</head>
+<body>
+<header class="top door">
+  <h1 id="ttl"></h1>
+  <div class="presets" id="presets"></div>
+  <div class="sp"></div>
+  <label id="eLab"></label>
+  <div class="seg" id="eps"></div>
+</header>
+<main>
+  <div>
+    <div class="card units" id="units"></div>
+    <div class="card inc" id="inc"></div>
+  </div>
+  <div>
+    <div class="kpis" id="kpis"></div>
+    <div class="card box"><h3 id="chTtl"></h3><div id="chart"></div><div class="legend" id="leg"></div></div>
+    <div class="card box"><h3 id="hTtl"></h3><div class="heat" id="heat"></div></div>
+  </div>
+</main>
+<p class="foot" id="foot"></p>
+<script src="kit.js"></script>
+<script>
+(async function () {
+  const { t, nf, pct, spct, usd, susd, css, el, frame, line, hoverX, compare, increase, bindTip, GROUP_NAME, MONTHS } = TP;
+  const D = await TP.load();
+  const S = { plan: Object.assign({}, D.plan), eps: 'mid', inc: 14 };
+  const PRESETS = [
+    { id: 'none', name: t('Sin cambios', 'No change'), plan: {}, inc: 14 },
+    { id: 'mine', name: t('Mi plan', 'My plan'), plan: D.plan, inc: 14 },
+    { id: 'walt', name: t('Walt: +10% a todo', 'Walt: +10% on all'), plan: Object.fromEntries(D.sizes.map((z) => [z, 0.10])), inc: 14 },
+  ];
+  document.getElementById('ttl').innerHTML = `Tallpine <small>${t('mesa de precios 2027', 'rate desk 2027')}</small>`;
+  document.getElementById('eLab').textContent = t('sensibilidad', 'sensitivity');
+  document.getElementById('chTtl').innerHTML = `${t('Ganancia extra por mes y ocupación, 2027–2029', 'Extra profit per month and occupancy, 2027–2029')} <span>${t('pasá el mouse', 'hover')}</span>`;
+  document.getElementById('hTtl').innerHTML = `${t('Ocupación promedio 2029 por sede', 'Average 2029 occupancy by facility')} <span>${t('rojo = tope 95% todo el año', 'red = at the 95% cap all year')}</span>`;
+  document.getElementById('foot').textContent = t(
+    'Simulación mes a mes de las 72 combinaciones sede × tamaño con las sensibilidades medidas en el test de precios aleatorios de 2025. Escenario con datos sintéticos: Tallpine Self Storage es ficticia.',
+    'Month-by-month simulation of all 72 facility × size combinations using the sensitivities measured in the 2025 random price test. Scenario with synthetic data: Tallpine Self Storage is fictional.');
+
+  const eps = document.getElementById('eps');
+  [['lo', t('alta', 'high')], ['mid', t('central', 'central')], ['hi', t('baja', 'low')]].forEach(([k, n]) => {
+    const b = document.createElement('button'); b.textContent = n; b.dataset.k = k; b.title = t('Extremo del rango de sensibilidad medido', 'End of the measured sensitivity range');
+    b.onclick = () => { S.eps = k; render(); }; eps.appendChild(b);
+  });
+  const pre = document.getElementById('presets');
+  PRESETS.forEach((p) => { const b = document.createElement('button'); b.textContent = p.name; b.dataset.id = p.id;
+    b.onclick = () => { S.plan = Object.assign({}, p.plan); S.inc = p.inc; syncInputs(); render(); }; pre.appendChild(b); });
+
+  const units = document.getElementById('units');
+  const street = {}; D.sizes.forEach((z) => { let u = 0, s = 0; D.cells.filter((c) => c.z === z).forEach((c) => { u += c.u; s += c.u * c.p; }); street[z] = s / u; });
+  const rows = {};
+  for (const z of D.sizes) {
+    const g = D.size_group[z], e = D.elast_size[z];
+    const row = document.createElement('div'); row.className = 'u';
+    row.innerHTML = `<div class="name" style="color:var(--${g})">${z.replace('x', '×')}<span>${GROUP_NAME[g]}</span></div>
+      <input type="range" min="-15" max="15" step="2.5" aria-label="${z}">
+      <div class="chg"></div>
+      <div class="meta"><div class="p"></div><div class="o"><div class="occbar"><i style="background:var(--${g})"></i><s></s><em></em></div><div class="ot" style="margin-top:3px"></div></div><div class="d" style="text-align:right"></div></div>`;
+    const inp = row.querySelector('input'); inp.oninput = () => { S.plan[z] = +inp.value / 100; render(); };
+    bindTip(row.querySelector('.occbar'), () => `<b>${z}</b> · ${t('ocupación promedio 2029', 'average 2029 occupancy')}<br>${t('línea gris: hoy (12 meses)', 'grey line: today (12 months)')} ${pct(D.occ_last12[z], 1)}<br>${t('línea roja: tope 95%', 'red line: 95% cap')}`);
+    bindTip(row.querySelector('.name'), () => `<b>${z}</b>: ${t('elasticidad', 'elasticity')} <span class="m">${nf(e.elasticity, 2)}</span> (${nf(e.low, 1)} ${t('a', 'to')} ${nf(e.high, 1)})<br>${t('Grupo', 'Group')} ${GROUP_NAME[g]}: <span class="m">${nf(D.eps.mid[g], 2)}</span> · ${t('+10% de precio ≈', '+10% price ≈')} ${spct(Math.pow(1.1, D.eps.mid[g]) - 1, 0)} ${t('ingresos', 'move-ins')}`);
+    units.appendChild(row); rows[z] = row;
+  }
+  const inc = document.getElementById('inc');
+  inc.innerHTML = `<div class="name">${t('Aumento estándar', 'Standard increase')}</div><input type="range" min="0" max="25" step="1" aria-label="increase"><div class="chg"></div><div class="meta"></div>`;
+  inc.querySelector('input').oninput = (ev) => { S.inc = +ev.target.value; render(); };
+  function syncInputs() { for (const z of D.sizes) rows[z].querySelector('input').value = Math.round((S.plan[z] || 0) * 1000) / 10; inc.querySelector('input').value = S.inc; }
+  syncInputs();
+
+  function render() {
+    eps.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.k === S.eps));
+    pre.querySelectorAll('button').forEach((b) => { const p = PRESETS.find((q) => q.id === b.dataset.id);
+      b.classList.toggle('on', D.sizes.every((z) => Math.abs((p.plan[z] || 0) - (S.plan[z] || 0)) < 1e-9) && p.inc === S.inc); });
+    const R = compare(D, S.plan, S.eps), I = increase(D, S.inc), I0 = increase(D, 14);
+    const incDelta = I.perMonth - D.mgr_gain;     // vs what managers do today
+    for (const z of D.sizes) {
+      const d = S.plan[z] || 0, s = R.size[z], row = rows[z];
+      row.querySelector('.chg').textContent = d ? spct(d, 1) : t('igual', 'hold');
+      row.querySelector('.chg').style.color = d > 0 ? 'var(--pine-2)' : d < 0 ? 'var(--amber)' : 'var(--muted)';
+      row.querySelector('.p').innerHTML = `<b>${usd(street[z])}</b> → <b>${usd(street[z] * (1 + d))}</b>`;
+      row.querySelector('.occbar i').style.width = Math.min(100, s.occFull * 100) + '%';
+      row.querySelector('.occbar s').style.left = D.occ_last12[z] * 100 + '%';
+      row.querySelector('.ot').innerHTML = `${t('ocupación', 'occupancy')} <b>${pct(s.occFull, 1)}</b>`;
+      row.querySelector('.d').innerHTML = `<b style="color:${s.full >= 0 ? 'var(--good)' : 'var(--bad)'}">${susd(s.full)}</b><br>${t('/mes', '/month')}`;
+    }
+    inc.querySelector('.chg').textContent = S.inc + '%';
+    inc.querySelector('.meta').innerHTML = `${t('Mudanzas extra en 90 días', 'Extra move-outs in 90 days')}: <b>${nf(I.extraOut, 1)}</b> ${t('cada 100 cartas', 'per 100 letters')} · ${t('vs. lo que hacen hoy los encargados (2–23%)', "vs. managers' current 2–23% spread")}: <b style="color:${incDelta >= 0 ? 'var(--good)' : 'var(--bad)'}">${susd(incDelta)}</b>${t('/mes', '/month')}`;
+    const y1 = R.y1 + incDelta, full = R.full + incDelta, bankOk = R.minTrailing >= 0.85;
+    document.getElementById('kpis').innerHTML = `
+      <div class="card kpi"><div class="l">${t('Ganancia extra · promedio 2027', 'Extra profit · 2027 average')}</div><div class="v">${susd(y1)}</div><div class="s">${t('por mes, vs. no cambiar nada', 'per month, vs. changing nothing')}</div></div>
+      <div class="card kpi"><div class="l">${t('Con el efecto completo (2029)', 'At full effect (2029)')}</div><div class="v">${susd(full)}</div><div class="s">${t('cuando casi todos entraron con la tarifa nueva', 'once almost every tenant pays the new rate')}</div></div>
+      <div class="card kpi ${bankOk ? 'ok' : 'bad'}"><div class="l">${t('Prueba del banco · ocupación 12 meses', 'Bank test · 12-month occupancy')}</div><div class="v">${pct(R.minTrailing, 1)}</div><div class="s">${bankOk ? t('✓ nunca baja de 85%', '✓ never below 85%') : t('✗ baja de 85%: el banco no lo acepta', '✗ falls below 85%: the bank says no')}</div></div>
+      <div class="card kpi"><div class="l">${t('Peor mes de invierno', 'Worst winter month')}</div><div class="v">${pct(R.winterLow1, 1)}</div><div class="s">${t('sin cambios', 'no change')}: ${pct(R.winterLow0, 1)}</div></div>`;
+    drawChart(R, incDelta); drawHeat(R);
+  }
+
+  function drawChart(R, incDelta) {
+    const host = document.getElementById('chart');
+    const dc = R.dCon.map((v) => v + incDelta);
+    const ymax = Math.max(5000, ...dc) * 1.1, ymin = Math.min(0, ...dc) * 1.1;
+    const F = frame(host, { h: 196, m: { l: 52, r: 40, t: 10, b: 24 }, x: [0, 35], y: [ymin, ymax], yt: (v) => (v < 0 ? '−' : '') + 'US$' + nf(Math.abs(v) / 1000) + 'k',
+      xticks: [0, 12, 24, 35], xt: (v) => (v === 35 ? MONTHS[11] + ' 29' : MONTHS[0] + ' ' + (27 + v / 12)) });
+    const o2 = (v) => F.H - ((v - 0.75) / 0.2) * F.H;   // occupancy axis 75%..95%
+    for (const v of [0.75, 0.85, 0.95]) { const tx = el('text', { x: F.W + 6, y: o2(v) + 3.5 }, F.g); tx.textContent = Math.round(v * 100) + '%'; }
+    el('line', { x1: 0, x2: F.W, y1: o2(0.85), y2: o2(0.85), stroke: css('bad'), 'stroke-dasharray': '4 3', opacity: .7 }, F.g);
+    const xs = dc.map((_, i) => F.x(i));
+    const area = dc.map((v, i) => [xs[i], F.y(v)]);
+    el('path', { d: 'M' + xs[0] + ',' + F.y(0) + area.map((p) => 'L' + p[0] + ',' + p[1]).join('') + 'L' + xs[xs.length - 1] + ',' + F.y(0) + 'Z', fill: css('amber'), opacity: .16 }, F.g);
+    line(F.g, area, { stroke: css('amber'), 'stroke-width': 2.4 });
+    line(F.g, R.occ0.map((v, i) => [xs[i], o2(v)]), { stroke: css('muted'), 'stroke-dasharray': '4 3', 'stroke-width': 1.4 });
+    line(F.g, R.occ1.map((v, i) => [xs[i], o2(v)]), { stroke: css('pine'), 'stroke-width': 1.6 });
+    line(F.g, R.trailing.map((v, i) => [xs[i], v == null ? null : o2(v)]), { stroke: css('pine'), 'stroke-width': 3, opacity: .35 });
+    hoverX(F, xs, (i) => { const y = 2027 + Math.floor(i / 12);
+      return `<b>${MONTHS[i % 12]} ${y}</b><br>${t('Ganancia extra', 'Extra profit')}: <span class="m">${susd(dc[i])}</span><br>${t('Ocupación', 'Occupancy')}: <span class="m">${pct(R.occ1[i], 1)}</span> (${t('sin cambios', 'no change')} ${pct(R.occ0[i], 1)})` +
+        (R.trailing[i] != null ? `<br>${t('Promedio 12 meses', '12-month average')}: <span class="m">${pct(R.trailing[i], 1)}</span>` : ''); });
+    document.getElementById('leg').innerHTML = `<span><i style="background:var(--amber)"></i>${t('US$ extra por mes', 'extra US$ per month')}</span><span><i style="background:var(--pine)"></i>${t('ocupación (eje derecho)', 'occupancy (right axis)')}</span><span><i style="background:var(--pine);opacity:.35;height:5px"></i>${t('promedio 12 meses', '12-month average')}</span><span><i style="background:var(--bad)"></i>${t('piso del banco 85%', 'bank floor 85%')}</span>`;
+  }
+  function drawHeat(R) {
+    const host = document.getElementById('heat'); host.innerHTML = '<div class="h"></div>' + D.sizes.map((z) => `<div class="h">${z.replace('x', '×')}</div>`).join('');
+    const avg = {}; for (const c of R.b1.byCell) avg[c.f + '|' + c.z] = { a: c.occ.slice(24).reduce((s, v) => s + v, 0) / 12, p: Math.max(...c.occ.slice(24)) };
+    for (const f of Object.keys(D.facilities)) {
+      const r = document.createElement('div'); r.className = 'r'; r.textContent = D.facilities[f]; host.appendChild(r);
+      for (const z of D.sizes) {
+        const v = avg[f + '|' + z], d = document.createElement('div');
+        const k = Math.max(0, Math.min(1, (v.a - 0.6) / 0.35));
+        d.style.background = v.a >= 0.93 ? css('bad') : `color-mix(in srgb, var(--pine) ${Math.round(10 + k * 75)}%, var(--paper))`;
+        d.style.color = k > 0.55 || v.a >= 0.93 ? '#f3efe6' : 'var(--ink-2)'; d.textContent = Math.round(v.a * 100);
+        bindTip(d, () => `<b>${D.facilities[f]} · ${z}</b><br>${t('Promedio 2029', '2029 average')}: <span class="m">${pct(v.a, 1)}</span><br>${t('Pico', 'Peak')}: <span class="m">${pct(v.p, 1)}</span>` +
+          (v.a >= 0.93 ? `<br>${t('Rechaza clientes casi todo el año: subir 5% acá', 'Turning customers away most of the year: +5% here')}` : v.a < 0.72 ? `<br>${t('Muy vacía: bajar 5% acá', 'Very empty: −5% here')}` : ''));
+        host.appendChild(d);
+      }
+    }
+  }
+  render();
+  addEventListener('resize', () => render());
+})();
+</script>
+</body>
+</html>

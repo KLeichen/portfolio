@@ -1,0 +1,30 @@
+/* Tallpine pages: storage-yard look. Pine green, safety amber, roll-up-door stripes, signage type. */
+:root {
+  --paper: #f3efe6; --paper-2: #e9e3d6; --card: #fbf9f4; --ink: #18271f; --ink-2: #3c4b43; --muted: #6f7a72;
+  --rule: #cfc7b6; --grid: #e2dccf; --pine: #1f4a3a; --pine-2: #2f6b55; --amber: #e8833a; --amber-2: #f2b27a;
+  --small: #2a9d8f; --medium: #d9922e; --large: #5b5bd6; --bad: #c2453d; --good: #2f7d4f;
+  --sans: "Barlow", system-ui, sans-serif; --cond: "Barlow Condensed", "Barlow", sans-serif; --mono: "DM Mono", ui-monospace, monospace;
+  --radius: 10px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 var(--sans); }
+a { color: var(--pine-2); }
+.card { background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); }
+.door { background: repeating-linear-gradient(180deg, var(--pine) 0 9px, #1a4033 9px 11px); color: #f3efe6; }
+.tag { display: inline-block; font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 5px 8px; border-radius: 4px; background: var(--amber); color: #1b1208; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.tip { position: fixed; z-index: 100; pointer-events: none; background: var(--ink); color: #f3efe6; font: 12.5px/1.45 var(--sans); padding: 8px 10px; border-radius: 7px; max-width: 300px; opacity: 0; transition: opacity .08s; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.tip.on { opacity: 1; }
+.tip b { color: var(--amber-2); font-weight: 600; }
+.tip .m { font-family: var(--mono); }
+svg text { font-family: var(--sans); fill: var(--muted); font-size: 11px; }
+svg .ax line, svg .ax path { stroke: var(--rule); }
+svg .gl { stroke: var(--grid); }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--card); }
+.seg button { border: 0; background: transparent; font: 500 12.5px var(--sans); padding: 6px 11px; cursor: pointer; color: var(--ink-2); }
+.seg button.on { background: var(--pine); color: #f3efe6; }
+.seg button + button { border-left: 1px solid var(--rule); }
+input[type=range] { accent-color: var(--pine); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }

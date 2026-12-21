@@ -42,6 +42,12 @@ export const themes: Record<string, { accent: string; paper: string; short: L; f
     field: { es: 'Lavaderos de autos', en: 'Car washes' },
     method: { es: 'Inferencia causal (DiD)', en: 'Causal inference (DiD)' },
   },
+  'precios-storage': {
+    short: { es: 'Precios', en: 'Pricing' },
+    accent: '#5fb98a', paper: '#f3efe6',
+    field: { es: 'Depósitos (self storage)', en: 'Self storage' },
+    method: { es: 'Experimentos + elasticidad', en: 'Experiments + elasticity' },
+  },
 };
 export const fallbackTheme = {
   accent: '#4fd1c5', paper: '#ffffff', short: { es: 'Proyecto', en: 'Project' },

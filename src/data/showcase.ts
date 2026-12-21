@@ -48,6 +48,12 @@ export const themes: Record<string, { accent: string; paper: string; short: L; f
     field: { es: 'Lavaderos de autos', en: 'Car washes' },
     method: { es: 'Inferencia causal (DiD)', en: 'Causal inference (DiD)' },
   },
+  'fraude-combustible': {
+    short: { es: 'Fraude de combustible', en: 'Fuel fraud' },
+    accent: '#ff5a4e', paper: '#f5f1e6',
+    field: { es: 'Logística y flotas', en: 'Logistics and fleets' },
+    method: { es: 'Detección de anomalías + geoespacial', en: 'Anomaly detection + geospatial' },
+  },
 };
 export const fallbackTheme = {
   accent: '#4fd1c5', paper: '#ffffff', short: { es: 'Proyecto', en: 'Project' },

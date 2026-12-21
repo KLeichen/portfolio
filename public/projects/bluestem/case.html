@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bluestem · Fuel card fraud, case file</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bs.css">
+<style>
+  html[lang="es"] .en, html[lang="en"] .es { display: none !important; }
+  body { font-size: 16.5px; line-height: 1.62; }
+  .top { position: sticky; top: 0; z-index: 20; background: rgba(16, 19, 22, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .top .in { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; gap: 18px; padding: 0 20px; height: 48px; }
+  .top b { font: 700 18px var(--cond); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+  .top nav { display: flex; gap: 14px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+  .top nav a { color: var(--ink-2); text-decoration: none; font: 600 12.5px var(--cond); letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+  .top nav a:hover, .top nav a.on { color: var(--amber); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  .hero { padding: 56px 0 30px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: end; }
+  .stamp { display: inline-block; font: 700 12px var(--mono); letter-spacing: .14em; color: var(--red); border: 2px solid var(--red); padding: 3px 9px; transform: rotate(-2deg); text-transform: uppercase; margin-bottom: 16px; }
+  h1 { font: 700 54px/1.02 var(--cond); letter-spacing: -.005em; margin: 0 0 16px; text-transform: uppercase; }
+  h1 em { font-style: normal; color: var(--amber); }
+  .lede { font-size: 19px; color: var(--ink-2); margin: 0; max-width: 60ch; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .facts div { background: var(--bg-2); padding: 14px 16px; }
+  .facts b { display: block; font: 700 30px/1.1 var(--cond); color: var(--ink); }
+  .facts b.r { color: var(--red); } .facts b.a { color: var(--amber); } .facts b.t { color: var(--teal); }
+  .facts span { font-size: 13px; color: var(--muted); line-height: 1.35; display: block; margin-top: 3px; }
+  section { padding: 46px 0 10px; border-top: 1px solid var(--line); margin-top: 30px; }
+  .sec-h { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px; align-items: baseline; margin-bottom: 14px; }
+  .sec-h .n { font: 700 13px var(--mono); color: var(--amber); }
+  h2 { font: 700 34px/1.1 var(--cond); text-transform: uppercase; margin: 0; letter-spacing: .01em; }
+  .cols { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px; }
+  .cols > .body { max-width: 900px; }
+  p { margin: 0 0 14px; }
+  .body p, .body li { color: var(--ink-2); }
+  .body strong { color: var(--ink); font-weight: 600; }
+  .body ul { padding-left: 20px; margin: 0 0 14px; }
+  .fig { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 16px 12px; margin: 18px 0 22px; }
+  .fig .ft { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 10px; }
+  .fig .ft h3 { font: 700 15px var(--cond); letter-spacing: .06em; text-transform: uppercase; margin: 0; color: var(--ink); }
+  .fig .ft .sp { flex: 1; }
+  .fig figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+  .fig svg { display: block; width: 100%; height: auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--ink-2); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  .issues { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
+  .issue { background: var(--bg-2); border: 1px solid var(--line); border-left: 3px solid var(--amber); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; color: var(--ink-2); line-height: 1.45; }
+  .issue b { display: block; color: var(--ink); font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+  .issue .num { color: var(--amber); }
+  .chain { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 18px 0; }
+  .node { background: var(--panel); border: 1px solid var(--line-2); border-radius: 8px; padding: 10px 12px; position: relative; font-size: 13px; color: var(--ink-2); line-height: 1.4; }
+  .node b { display: block; font: 700 14px var(--cond); letter-spacing: .05em; text-transform: uppercase; color: var(--teal); margin-bottom: 3px; }
+  .node .k { font: 11.5px var(--mono); color: var(--amber); display: block; margin-top: 6px; }
+  .node.hub { border-color: var(--amber); } .node.hub b { color: var(--amber); }
+  .formula { font: 14px var(--mono); background: #0c0e10; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; color: var(--ink); margin: 10px 0 14px; overflow-x: auto; white-space: nowrap; }
+  .formula .c { color: var(--muted); }
+  .pick { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pick button { background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 999px; padding: 4px 11px; font-size: 12.5px; cursor: pointer; color: var(--ink-2); }
+  .pick button[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); background: var(--amber-soft); }
+  .score-ex { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .pbar { display: grid; grid-template-columns: 150px minmax(0, 1fr) 54px; gap: 8px; align-items: center; font-size: 13px; margin: 5px 0; }
+  .pbar .tr { height: 10px; background: var(--panel-2); border-radius: 5px; overflow: hidden; }
+  .pbar .tr i { display: block; height: 100%; background: var(--amber); }
+  .pbar .why { grid-column: 1 / -1; font-size: 12px; color: var(--muted); margin: -2px 0 4px; }
+  .total { display: flex; align-items: baseline; gap: 12px; border-top: 1px dashed var(--line-2); padding-top: 8px; margin-top: 8px; }
+  .total b { font: 700 28px var(--cond); color: var(--red); }
+  .grid2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .mini { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px 6px; }
+  .mini h4 { margin: 0; font: 700 15px var(--cond); letter-spacing: .04em; display: flex; align-items: center; gap: 8px; }
+  .mini h4 i { width: 9px; height: 9px; border-radius: 50%; }
+  .mini h4 .num { margin-left: auto; font-size: 13px; color: var(--amber); font-weight: 400; }
+  .mini p { font-size: 12.5px; color: var(--muted); margin: 3px 0 4px; line-height: 1.4; min-height: 36px; }
+  table.money { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.money td, table.money th { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  table.money th { font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  table.money td.g { font: 700 12px var(--mono); color: var(--muted); letter-spacing: .05em; text-transform: uppercase; padding-top: 16px; }
+  table.money .rng { width: 42%; }
+  table.money .num, .mini .num { white-space: nowrap; }
+  section { scroll-margin-top: 40px; }
+  table.money tr.sum td { border-bottom: 0; font-weight: 700; color: var(--ink); }
+  .ctrls { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 22px; align-items: start; }
+  .ctrl { display: grid; grid-template-columns: 22px minmax(0, 1fr) 80px; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); cursor: pointer; align-items: start; }
+  .ctrl input { accent-color: var(--amber); width: 16px; height: 16px; margin-top: 3px; }
+  .ctrl b { display: block; font-weight: 600; color: var(--ink); font-size: 14.5px; }
+  .ctrl span { font-size: 12.5px; color: var(--muted); line-height: 1.4; display: block; }
+  .ctrl .num { text-align: right; color: var(--ink-2); font-size: 13px; }
+  .gauge { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; position: sticky; top: 64px; }
+  .gauge .big { font: 700 44px/1 var(--cond); color: var(--teal); }
+  .gauge .bar { height: 14px; border-radius: 7px; background: var(--red-soft); overflow: hidden; margin: 12px 0 6px; }
+  .gauge .bar i { display: block; height: 100%; background: var(--teal); transition: width .25s; }
+  .delivs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .deliv { background: var(--paper); color: var(--paper-ink); border-radius: 4px; padding: 12px 14px; font-size: 13px; line-height: 1.45; }
+  .deliv b { font: 700 12px var(--mono); display: block; margin-bottom: 4px; letter-spacing: .03em; }
+  footer { margin: 50px 0 0; padding: 22px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; padding-top: 34px; } h1 { font-size: 40px; }
+    .cols, .sec-h { grid-template-columns: 1fr; } .issues, .chain, .grid2, .delivs { grid-template-columns: 1fr 1fr; }
+    .score-ex, .ctrls { grid-template-columns: 1fr; } .gauge { position: static; }
+  }
+  @media (max-width: 560px) { .issues, .chain, .grid2, .delivs { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="hazard"></div>
+<div class="top"><div class="in">
+  <b>Bluestem</b>
+  <nav id="toc">
+    <a href="#q"><span class="es">La pregunta</span><span class="en">The question</span></a>
+    <a href="#data"><span class="es">Datos</span><span class="en">Data</span></a>
+    <a href="#link"><span class="es">Cruce</span><span class="en">Linking</span></a>
+    <a href="#spend"><span class="es">El aumento</span><span class="en">The jump</span></a>
+    <a href="#rules"><span class="es">Reglas</span><span class="en">Rules</span></a>
+    <a href="#score"><span class="es">Puntaje</span><span class="en">Scoring</span></a>
+    <a href="#skim"><span class="es">Skimmer</span><span class="en">Skimmer</span></a>
+    <a href="#cases"><span class="es">Casos</span><span class="en">Cases</span></a>
+    <a href="#money"><span class="es">Dinero</span><span class="en">Money</span></a>
+    <a href="#controls"><span class="es">Controles</span><span class="en">Controls</span></a>
+  </nav>
+  <div class="seg"><button data-lang="es">ES</button><button data-lang="en">EN</button></div>
+</div></div>
+
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <div class="stamp"><span class="es">Expediente · caso cerrado</span><span class="en">Case file · closed</span></div>
+      <h1 class="es">¿Fraude con tarjetas de combustible, o simplemente <em>más camionetas</em>?</h1>
+      <h1 class="en">Fuel card fraud, or just <em>more vans</em>?</h1>
+      <p class="lede es">Una empresa de mensajería de Kansas City con 152 vehículos vio subir el gasto en combustible de US$ 80 mil a US$ 108 mil por mes, y el dueño sospechaba de los choferes. Crucé un año de pasadas de tarjeta con la telemetría de cada vehículo para separar lo normal de lo robado y armar una lista de revisión que se pudiera trabajar en una tarde.</p>
+      <p class="lede en">A Kansas City courier with 152 vehicles saw fuel spend climb from $80k to $108k a month, and the owner suspected the drivers. I matched a year of card swipes against each vehicle's telematics to separate normal from stolen, and to build a review list that can be worked through in an afternoon.</p>
+    </div>
+    <div class="facts" id="facts"></div>
+  </header>
+
+  <!-- 01 -->
+  <section id="q">
+    <div class="sec-h"><span class="n">01</span><h2><span class="es">La pregunta</span><span class="en">The question</span></h2></div>
+    <div class="cols"><span></span><div class="body">
+      <p class="es">Rosa Delgado, gerente de flota, tenía que responderle a Frank, el dueño: <strong>¿cuánto del aumento es fraude, quién, y qué hacemos?</strong> Tenía 10 archivos: las transacciones de la tarjeta de flota (FleetLink), la telemetría diaria de cada vehículo, los eventos del sensor de combustible, el despacho diario de choferes y rutas, el registro de tarjetas por vehículo, las visitas al taller, la lista de estaciones, la nómina y la ficha de cada vehículo.</p>
+      <p class="en">Rosa Delgado, the fleet manager, had to answer Frank, the owner: <strong>how much of the jump is fraud, who, and what do we do?</strong> She had 10 files: the fleet card transactions (FleetLink), daily telematics per vehicle, fuel-sensor events, the daily dispatch of drivers and routes, the card-to-vehicle log, shop visits, the station list, the roster and the vehicle list.</p>
+      <p class="es">El riesgo era doble: acusar a choferes honestos por un aumento que en realidad era de negocio, o pasar por alto un robo real escondido en un millón de dólares de combustible. Por eso cada número del análisis tiene un control: qué pasa con los vehículos que seguro están limpios.</p>
+      <p class="en">The risk ran both ways: accusing honest drivers over a jump that was really business growth, or missing real theft hidden in a million dollars of fuel. So every number in the analysis has a control: what happens on vehicles that are clearly clean.</p>
+    </div></div>
+  </section>
+
+  <!-- 02 -->
+  <section id="data">
+    <div class="sec-h"><span class="n">02</span><h2><span class="es">Auditar antes de acusar</span><span class="en">Audit before accusing</span></h2></div>
+    <div class="cols"><span></span><div class="body">
+      <p class="es">La mitad de las "anomalías" de un primer vistazo eran problemas del export. Antes de buscar fraude, limpié:</p>
+      <p class="en">Half the "anomalies" at first glance were export problems. Before looking for fraud, I cleaned:</p>
+      <div class="issues" id="issues"></div>
+      <figure class="fig">
+        <div class="ft"><h3><span class="es">Los relojes no coinciden</span><span class="en">The clocks disagree</span></h3><span class="sp"></span>
+          <div class="seg" id="clockSeg"><button data-v="raw" aria-pressed="true"><span class="es">Sin corregir</span><span class="en">Raw</span></button><button data-v="fix" aria-pressed="false"><span class="es">Corregido</span><span class="en">Fixed</span></button></div></div>
+        <svg id="clock" class="svgc" viewBox="0 0 860 230"></svg>
+        <figcaption class="es">Diferencia entre la pasada de tarjeta y el evento del sensor del mismo vehículo. Sin corregir hay dos picos, en 5 y 6 horas: la telemetría está en UTC y las tarjetas en hora local, y el horario de verano mueve la diferencia. Corregido, el sensor registra la carga entre 2 y 10 minutos después de la pasada, que es lo esperable.</figcaption>
+        <figcaption class="en">Gap between a card swipe and the same vehicle's sensor event. Raw, there are two peaks at 5 and 6 hours: telematics is in UTC, cards in local time, and daylight saving moves the gap. Fixed, the sensor logs the fill 2 to 10 minutes after the swipe, as expected.</figcaption>
+      </figure>
+    </div></div>
+  </section>
+
+  <!-- 03 -->
+  <section id="link">
+    <div class="sec-h"><span class="n">03</span><h2><span class="es">Una pasada, ocho fuentes</span><span class="en">One swipe, eight sources</span></h2></div>
+    <div class="cols"><span></span><div class="body">
+      <p class="es">Una transacción sola no dice nada. Lo que la vuelve sospechosa es el contexto: dónde estaba el vehículo, si el sensor vio entrar combustible, quién manejaba ese día, si el vehículo seguía siendo de la empresa. Así quedó cada pasada enlazada:</p>
+      <p class="en">A transaction on its own says nothing. Context is what makes it suspicious: where the vehicle was, whether the sensor saw fuel go in, who was driving that day, whether the vehicle still belonged to the company. This is how each swipe got linked:</p>
+      <div class="chain" id="chain"></div>
+      <p class="es">El cruce más delicado es tarjeta → vehículo: las tarjetas cambian de vehículo, hay tarjetas de repuesto (0000) y vehículos vendidos. Lo resolví con un <strong>as-of join</strong>: cada pasada toma el vehículo que tenía la tarjeta en ese momento. Y para comparar galones con el tanque usé el sensor solo dentro de una ventana de −15 a +60 minutos alrededor de la pasada.</p>
+      <p class="en">The trickiest join is card → vehicle: cards move between vehicles, there are spare cards (0000) and sold vehicles. I solved it with an <strong>as-of join</strong>: each swipe takes the vehicle that held the card at that moment. To compare gallons with the tank, I only used the sensor inside a −15 to +60 minute window around the swipe.</p>
+    </div></div>
+  </section>
+
+  <!-- 04 -->
+  <section id="spend">
+    <div class="sec-h"><span class="n">04</span><h2><span class="es">¿De dónde salió el aumento?</span><span class="en">Where did the jump come from?</span></h2></div>
+    <div class="cols"><span></span><div class="body">
+      <p class="es">Antes de buscar culpables respondí la pregunta de Frank: descompuse el cambio de gasto mes a mes contra febrero en <strong>millas</strong> (flota existente más ocupada y 12 camionetas nuevas desde agosto), <strong>precio</strong> por galón, <strong>rendimiento</strong> (MPG) y <strong>fuga</strong> (combustible que no explica la telemetría). Es una descomposición LMDI: los factores suman exacto al total, sin residuo.</p>
+      <p class="en">Before looking for culprits I answered Frank's question: I split each month's spend change versus February into <strong>miles</strong> (existing fleet busier, and 12 new vans from August), <strong>price</strong> per gallon, <strong>fuel economy</strong> (MPG) and <strong>leakage</strong> (fuel that telematics can't explain). It is an LMDI decomposition: the factors add up exactly to the total, with no residual.</p>
+      <figure class="fig">
+        <div class="ft"><h3><span class="es">Cambio contra febrero</span><span class="en">Change vs February</span></h3><span class="sp"></span>
+          <label class="muted" style="font-size:13px"><span class="es">Mes</span><span class="en">Month</span> <b id="wfM" class="num" style="color:var(--amber)"></b></label>
+          <input id="wfR" type="range" min="0" max="10" value="10" style="width:220px;accent-color:var(--amber)"></div>
+        <svg id="wf" class="svgc" viewBox="0 0 860 300"></svg>
+        <figcaption class="es">De febrero a octubre el gasto subió US$ 27.7 mil: casi todo es negocio (más millas y camionetas nuevas) y precio; la flota nueva además rinde mejor. La fuga suma menos de US$ 1.000 en octubre. Mové el mes: julio y agosto tienen la fuga más alta, que es cuando operó la tarjeta clonada.</figcaption>
+        <figcaption class="en">From February to October spend rose $27.7k: almost all of it is business (more miles and new vans) and price; the newer fleet is also more efficient. Leakage is under $1,000 in October. Move the month: July and August have the highest leakage, which is when the cloned cards were used.</figcaption>
+      </figure>
+    </div></div>
+  </section>
+
+  <!-- 05 -->
+  <section id="rules">
+    <div class="sec-h"><span class="n">05</span><h2><span class="es">16 reglas, medidas contra un grupo control</span><span class="en">16 rules, measured against a control group</span></h2></div>
+    <div class="cols"><span></span><div class="body">
+      <p class="es">Escribí 16 reglas que salen de cómo trabaja la empresa: carga lejos de la zona del vehículo, más galones que el tanque, el sensor no vio nada, vehículo estacionado ese día, fuera de turno, vehículo vendido, número de chofer equivocado… El problema de las reglas es que todas disparan también con choferes honestos. Para saber <strong>cuánto</strong>, armé un <strong>grupo control</strong>: 124 vehículos que rinden normal, nunca cargaron lejos y no se vendieron. La tasa de alertas en ese grupo es la tasa de falsas alarmas de cada regla.</p>
+      <p class="en">I wrote 16 rules that come from how the company works: fuelling far from the vehicle's area, more gallons than the tank, the sensor saw nothing, vehicle parked that day, outside any shift, sold vehicle, wrong driver number… The problem with rules is that they all fire on honest drivers too. To know <strong>how much</strong>, I built a <strong>control group</strong>: 124 vehicles with normal mileage that never fuelled far away and weren't sold. The alert rate in that group is each rule's false-alarm rate.</p>
+      <figure class="fig">
+        <div class="ft"><h3><span class="es">Alertas por regla</span><span class="en">Alerts per rule</span></h3><span class="sp"></span>
+          <div class="legend"><span><i style="background:var(--red)"></i><span class="es">probablemente reales</span><span class="en">likely real</span></span><span><i style="background:var(--line-2)"></i><span class="es">falsas alarmas esperadas</span><span class="en">expected false alarms</span></span></div></div>
+        <svg id="rulesChart" class="svgc" viewBox="0 0 860 470"></svg>
+        <figcaption class="es">"Premium" o "el sensor no vio nada" disparan cientos de veces, pero casi todo es ruido (sensores que fallan, choferes que se equivocan de manguera). Una sola alerta de esas no alcanza; diez en el mismo vehículo, sí. Pasá el mouse para ver los números.</figcaption>
+        <figcaption class="en">"Premium" or "sensor saw nothing" fire hundreds of times, but almost all of it is noise (sensors that drop out, drivers grabbing the wrong nozzle). One such alert is not enough; ten on the same vehicle is. Hover for the numbers.</figcaption>
+      </figure>
+    </div></div>
+  </section>
+
+  <!-- 06 -->
+  <section id="score">
+    <div class="sec-h"><span class="n">06</span><h2><span class="es">De alertas a un puntaje</span><span class="en">From alerts to a score</span></h2></div>
+    <div class="cols"><span></span><div class="body">
+      <p class="es">Cada alerta se convierte en una probabilidad de que sea real. Si la regla es fuerte, es 1 menos su tasa de falsas alarmas. Si es débil, miro el <strong>patrón del vehículo</strong>: si un vehículo acumula 28 cargas premium en el año cuando lo normal serían 1.4, la probabilidad de que cada una sea intencional es 1 − 1.4/28 = 0.95 (con una prueba de Poisson, p &lt; 0.001, para no premiar el azar). Después combino las alertas como eventos independientes:</p>
+      <p class="en">Each alert becomes a probability that it is real. For a strong rule, it is 1 minus its false-alarm rate. For a weak one, I look at the <strong>vehicle's pattern</strong>: if a vehicle piles up 28 premium fills in a year when about 1.4 would be normal, the chance each one is deliberate is 1 − 1.4/28 = 0.95 (with a Poisson test, p &lt; 0.001, so chance alone isn't rewarded). Then I combine alerts as independent events:</p>
+      <div class="formula">score = 1 − Π (1 − p<sub>i</sub>) &nbsp;&nbsp;<span class="c">·</span>&nbsp;&nbsp; evidence = −log<sub>10</sub> Π (1 − p<sub>i</sub>) &nbsp;&nbsp;<span class="c es">← el orden de la lista</span><span class="c en">← the list order</span></div>
+      <figure class="fig">
+        <div class="ft"><h3><span class="es">Probá con transacciones reales</span><span class="en">Try it on real transactions</span></h3></div>
+        <div class="score-ex"><div><div class="pick" id="pick"></div><div id="rc" style="margin-top:12px"></div></div><div id="pb"></div></div>
+      </figure>
+      <p class="es">El resultado es una lista ordenada. Rosa revisó las primeras 150 transacciones contra los recibos y los choferes: <strong>las 150 eran reales</strong>. En el demo de arriba de esta página podés mover el corte y apagar reglas para ver cómo cambia la lista.</p>
+      <p class="en">The result is a ranked list. Rosa checked the top 150 transactions against receipts and drivers: <strong>all 150 were real</strong>. In the demo on the project page you can move the cut-off and switch rules off to see how the list changes.</p>
+    </div></div>
+  </section>
+
+  <!-- 07 -->
+  <section id="skim">
+    <div class="sec-h"><span class="n">07</span><h2><span class="es">Un skimmer en Oak Grove</span><span class="en">A skimmer in Oak Grove</span></h2></div>
+    <div class="cols"><span></span><div class="body">
+      <p class="es">47 cargas en Oklahoma y Texas, con tarjetas de 10 vehículos que ese día estaban en Kansas City según su GPS. No eran choferes: eran tarjetas clonadas. Para encontrar dónde se copiaron usé el método del <strong>punto de compra común</strong>: qué estación visitaron <em>todas</em> las tarjetas en los 30 días antes de su primer uso falso.</p>
+      <p class="en">47 fills in Oklahoma and Texas, on cards from 10 vehicles that were in Kansas City that day according to their GPS. Not drivers: cloned cards. To find where they were copied I used the <strong>common point of purchase</strong> method: which station <em>every</em> card visited in the 30 days before its first fraudulent use.</p>
+      <figure class="fig">
+        <div class="ft"><h3><span class="es">Las 10 tarjetas clonadas</span><span class="en">The 10 cloned cards</span></h3><span class="sp"></span>
+          <div class="legend"><span><i style="background:var(--amber)"></i>Midway Travel Center #6</span><span><i style="background:var(--red)"></i><span class="es">uso falso (OK/TX)</span><span class="en">fraudulent use (OK/TX)</span></span><span><i style="background:var(--teal)"></i><span class="es">en riesgo, sin uso aún</span><span class="en">at risk, no use yet</span></span></div></div>
+        <svg id="skimChart" class="svgc" viewBox="0 0 860 380"></svg>
+        <figcaption class="es">Las 10 tarjetas pasaron por Midway Travel Center #6 (Oak Grove, MO) entre el 10 y el 28 de julio; la segunda estación en común la comparten solo 5. Dos ya estaban canceladas y reembolsadas (US$ 2.041). Las otras 8 (US$ 5.868) se pueden reclamar a FleetLink dentro de los 120 días, y 4 tarjetas más que pasaron por ahí en julio conviene cambiarlas ya.</figcaption>
+        <figcaption class="en">All 10 cards went through Midway Travel Center #6 (Oak Grove, MO) between 10 and 28 July; the next most shared station has only 5. Two were already cancelled and refunded ($2,041). The other 8 ($5,868) can be claimed from FleetLink within 120 days, and 4 more cards that swiped there in July should be replaced now.</figcaption>
+      </figure>
+    </div></div>
+  </section>
+
+  <!-- 08 -->
+  <section id="cases">
+    <div class="sec-h"><span class="n">08</span><h2><span class="es">Seis vehículos para revisar</span><span class="en">Six vehicles to review</span></h2></div>
+    <div class="cols"><span></span><div class="body">
+      <p class="es">Lo que queda después de sacar el skimmer son patrones en vehículos puntuales. Los escribí como <strong>pistas para verificar</strong>, no como acusaciones: cada caso tiene sus transacciones, su chofer principal y un rango de pérdida. La prueba de que el patrón es real: si saco las cargas sospechosas, el rendimiento del vehículo vuelve al de sus pares (V-137 pasa de 10.0 a 15.5 MPG).</p>
+      <p class="en">What's left after removing the skimmer are patterns on specific vehicles. I wrote them up as <strong>leads to verify</strong>, not accusations: each case has its transactions, its main driver and a loss range. The proof that a pattern is real: remove the suspicious fills and the vehicle's fuel economy returns to its peers' (V-137 goes from 10.0 to 15.5 MPG).</p>
+      <div class="grid2" id="minis"></div>
+      <figure class="fig">
+        <div class="ft"><h3><span class="es">V-108: diferencia en diferencias contra sus compañeros de ruta</span><span class="en">V-108: difference in differences vs its route mates</span></h3></div>
+        <svg id="did" class="svgc" viewBox="0 0 860 260"></svg>
+        <figcaption class="es">V-108 siempre consumió más que V-102 y V-103, que hacen la misma ruta (unas 1.2 veces antes de marzo). Desde marzo la relación sube a ~1.36. Esa diferencia de la diferencia, unos 640 galones, es la estimación: US$ 2.400 (rango US$ 1.200–3.600). La primera versión daba un rango de US$ 600 a 6.800, que Rosa con razón consideró demasiado ancho para actuar.</figcaption>
+        <figcaption class="en">V-108 always used more fuel than V-102 and V-103, which run the same route (about 1.2 times before March). From March the ratio climbs to ~1.36. That difference of differences, about 640 gallons, is the estimate: $2,400 (range $1,200–3,600). My first version gave a $600 to $6,800 range, which Rosa rightly found too wide to act on.</figcaption>
+      </figure>
+    </div></div>
+  </section>
+
+  <!-- 09 -->
+  <section id="money">
+    <div class="sec-h"><span class="n">09</span><h2><span class="es">Cuánta plata, y de qué tipo</span><span class="en">How much money, and what kind</span></h2></div>
+    <div class="cols"><span></span><div class="body">
+      <p class="es">Separé lo que es fraude externo (se recupera), lo que hay que hablar con choferes, lo que es política (premium, artículos de tienda) y lo que solo era un problema de datos y nunca costó nada. Total del año: <strong>~US$ 21.600, menos del 2% de US$ 1,12 millones</strong>.</p>
+      <p class="en">I split what is outside fraud (recoverable), what needs a talk with drivers, what is policy (premium, shop items) and what was only a data problem that never cost anything. Year total: <strong>~$21,600, under 2% of $1.12M</strong>.</p>
+      <figure class="fig"><table class="money" id="moneyT"></table>
+        <figcaption class="es">Para las cargas que no debieron existir cuento la carga entera; para las infladas, solo los galones de más. El rango refleja las dudas de cada caso (sobre todo V-108 y V-065).</figcaption>
+        <figcaption class="en">For fills that shouldn't exist I count the whole fill; for padded ones, only the extra gallons. The range reflects each case's uncertainty (mostly V-108 and V-065).</figcaption></figure>
+    </div></div>
+  </section>
+
+  <!-- 10 -->
+  <section id="controls">
+    <div class="sec-h"><span class="n">10</span><h2><span class="es">¿Qué control lo hubiera frenado?</span><span class="en">Which control would have stopped it?</span></h2></div>
+    <div class="cols"><span></span><div class="body">
+      <p class="es">La recomendación final no fue "vigilar más", sino controles concretos en la tarjeta. Simulé cada uno sobre las 281 transacciones sospechosas del año. Marcá los que activarías:</p>
+      <p class="en">The final recommendation was not "watch harder" but specific card controls. I simulated each one on the year's 281 suspicious transactions. Tick the ones you'd switch on:</p>
+      <div class="ctrls"><div id="ctrlList"></div><div class="gauge" id="gauge"></div></div>
+    </div></div>
+  </section>
+
+  <!-- 11 -->
+  <section id="deliv">
+    <div class="sec-h"><span class="n">11</span><h2><span class="es">Lo que se entregó</span><span class="en">What was delivered</span></h2></div>
+    <div class="cols"><span></span><div class="body">
+      <div class="delivs" id="delivs"></div>
+    </div></div>
+  </section>
+
+  <footer>
+    <span class="es">Escenario de cliente simulado: la empresa, las personas y los datos son ficticios, generados para practicar un caso realista. Hecho con Python (pandas, NumPy, SciPy, folium) y JavaScript sin librerías.</span>
+    <span class="en">Simulated client scenario: the company, people and data are fictional, generated to practise a realistic case. Built with Python (pandas, NumPy, SciPy, folium) and plain JavaScript.</span>
+  </footer>
+</div>
+<script src="common.js"></script>
+<script src="case.js"></script>
+</body>
+</html>

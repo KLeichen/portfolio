@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alder Valley · staffing board</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Red+Hat+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="av.css">
+<style>
+  body { min-height: 100vh; }
+  main { padding: 14px 16px 18px; }
+  .pane { display: none; } .pane.on { display: block; }
+  .intro { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+  .intro h1 { font: 700 20px/1.2 var(--sans); margin: 0; }
+  .intro p { margin: 2px 0 0; color: var(--ink-2); font-size: 14px; max-width: 720px; }
+
+  /* ratio board */
+  .rb { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; margin-top: 12px; }
+  .heat { padding: 12px 12px 8px; }
+  .heat .head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+  .metric { display: flex; gap: 4px; flex-wrap: wrap; }
+  .metric button { border: 1px solid var(--rule); background: var(--card); padding: 4px 9px; border-radius: 6px; font: 600 12px var(--sans); color: var(--ink-2); }
+  .metric button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .heat svg rect.cell { cursor: pointer; transition: opacity .12s; }
+  .heat svg rect.cell:hover { stroke: var(--ink); stroke-width: 1.5; }
+  .heat svg .rowlab { cursor: pointer; }
+  .detail { padding: 12px 14px; display: grid; gap: 10px; align-content: start; }
+  .detail h3 { margin: 0; font: 700 17px var(--sans); display: flex; align-items: center; gap: 8px; }
+  .slots { display: grid; grid-template-columns: auto 1fr 1fr; gap: 3px; font-size: 12.5px; align-items: center; }
+  .slots .c { text-align: center; padding: 7px 4px; border-radius: 5px; font: 700 13px var(--mono); }
+  .slots .h { text-align: center; color: var(--muted); font: 600 10.5px var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+  .verdict { font-size: 13px; color: var(--ink-2); border-left: 3px solid var(--teal); padding: 2px 0 2px 10px; }
+  .mini { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .mini div { background: var(--paper); border-radius: 7px; padding: 6px 8px; }
+  .mini b { display: block; font: 700 15px var(--mono); }
+  .mini span { font-size: 11.5px; color: var(--muted); }
+
+  /* hire or agency */
+  .ha { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 12px; }
+  .ha .side { padding: 14px; display: grid; gap: 14px; align-content: start; }
+  .unitpick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .unitpick button { border: 1px solid var(--rule); background: var(--card); border-radius: 7px; padding: 6px 2px; font: 600 12px var(--sans); color: var(--ink-2); border-top: 3px solid var(--u); }
+  .unitpick button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); border-top-color: var(--u); }
+  .bigq { font: 700 15px/1.35 var(--sans); margin: 0; }
+  .res { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .res div { padding: 9px 10px; background: var(--paper); border-radius: 8px; }
+  .res b { display: block; font: 700 19px var(--mono); }
+  .res span { font-size: 12px; color: var(--ink-2); line-height: 1.25; display: block; }
+  .res .good b { color: var(--teal); } .res .bad b { color: var(--breach); }
+  .ha .main { display: grid; gap: 12px; }
+  .ha .panel { padding: 12px 14px; }
+  .ha .panel h4 { margin: 0 0 2px; font: 700 14.5px var(--sans); }
+  .plan { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .plan th, .plan td { padding: 6px 6px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+  .plan th:first-child, .plan td:first-child { text-align: left; }
+  .plan th { font: 600 10.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .plan td { font-family: var(--mono); }
+  .plan td:first-child { font-family: var(--sans); font-weight: 700; }
+  .plan tr.sel { background: var(--teal-soft); }
+  .plan tfoot td { font-weight: 700; border-top: 2px solid var(--ink); border-bottom: 0; }
+  .stepper { display: inline-flex; align-items: center; gap: 4px; }
+  .stepper button { width: 22px; height: 22px; border-radius: 5px; border: 1px solid var(--rule); background: var(--card); line-height: 1; padding: 0; font-weight: 700; }
+  .stepper b { min-width: 18px; text-align: center; display: inline-block; }
+
+  /* schedule */
+  .sc { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 12px; }
+  .grid { padding: 10px 10px 8px; overflow-x: auto; }
+  .grid table { border-collapse: separate; border-spacing: 2px 1px; font-size: 11px; }
+  .grid th { font: 600 10px var(--mono); color: var(--muted); padding: 0 1px; text-align: center; }
+  .grid th.we { color: var(--ink); }
+  .grid th.bad { color: #fff; background: var(--breach); border-radius: 3px; }
+  .grid td.nm { font: 500 11px var(--mono); white-space: nowrap; padding-right: 6px; color: var(--ink-2); text-align: right; cursor: default; }
+  .grid td.nm.bad { color: var(--breach); font-weight: 700; }
+  .grid td.nm .pat { color: var(--muted); font-size: 9.5px; margin-left: 4px; }
+  .grid td.c { width: 15px; height: 12px; border-radius: 2px; background: var(--grid); padding: 0; text-align: center; font: 700 8.5px/12px var(--mono); color: #fff; }
+  .grid td.c.gap { background: transparent; width: 4px; }
+  .grid td.c.D { background: #e3a13b; } .grid td.c.N { background: #1e3a5f; }
+  .grid td.c.pto { background: repeating-linear-gradient(135deg, #cfd8dc 0 2px, #eef1f2 2px 5px); }
+  .grid td.c.edu { background: repeating-linear-gradient(45deg, #a7d8d1 0 2px, #e5f4f1 2px 5px); }
+  .grid td.c.pref::after { content: '•'; color: #8a9aa6; font-size: 10px; }
+  .grid td.c.pref.D::after, .grid td.c.pref.N::after { content: '✕'; color: #fff; font-size: 8px; }
+  .grid td.c.flag { outline: 2px solid var(--breach); outline-offset: -1px; }
+  .grid tr.sum td.c { background: none; color: var(--ink); font-size: 9.5px; }
+  .grid tr.sum td.c.short { color: var(--breach); }
+  .grid tr.sum td.c.ag { color: var(--agency); } .grid tr.sum td.c.fl { color: var(--float); }
+  .grid tr.sep td { height: 6px; }
+  .grid tr.grp td { font: 700 10px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; padding-top: 4px; text-align: left; }
+  .side2 { padding: 12px 14px; display: grid; gap: 12px; align-content: start; }
+  .costs { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .costs td { padding: 4px 0; border-bottom: 1px solid var(--grid); }
+  .costs td:not(:first-child) { text-align: right; font-family: var(--mono); padding-left: 10px; white-space: nowrap; }
+  .costs tr.tot td { font-weight: 700; border-top: 2px solid var(--ink); border-bottom: 0; font-size: 14px; }
+  .costs th { font: 600 10px var(--mono); text-transform: uppercase; color: var(--muted); text-align: right; letter-spacing: .05em; }
+  .costs th:first-child { text-align: left; }
+  .issues { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 600px; overflow: auto; }
+  .issues li { font-size: 12.5px; padding: 6px 8px; border-radius: 6px; background: var(--breach-soft); cursor: pointer; border: 1px solid transparent; }
+  .issues li:hover, .issues li.on { border-color: var(--breach); }
+  .issues li b { color: var(--breach); }
+  .ok { font-size: 13px; padding: 8px 10px; border-radius: 7px; background: var(--teal-soft); color: #0b4f49; font-weight: 700; }
+  @media (max-width: 980px) { .rb, .ha, .sc { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="strip">
+  <span class="brand">Alder Valley Regional <i>·</i> <span data-t="board">tablero de dotación</span></span>
+  <span class="clock" data-t="clock">ene 2025 – oct 2026 · 5 unidades · 122 camas</span>
+  <div class="seg" role="group" aria-label="Language"><button data-lang="es"><span>ES</span></button><button data-lang="en"><span>EN</span></button></div>
+</div>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="ratio" aria-selected="true"><span class="n">01</span><span data-t="tab1">Ratio por turno</span></button>
+  <button role="tab" data-tab="hire"><span class="n">02</span><span data-t="tab2">¿Contratar o pagar agencia?</span></button>
+  <button role="tab" data-tab="sched"><span class="n">03</span><span data-t="tab3">Cronograma de 3N</span></button>
+</nav>
+<main>
+  <!-- 01 ratio board -->
+  <section class="pane on" id="ratio">
+    <div class="kpis" id="kpis"></div>
+    <div class="rb">
+      <div class="card heat">
+        <div class="head">
+          <div class="metric" id="metric"></div>
+          <span class="hint" data-t="heatHint">Pasá el mouse por una celda · clic en una unidad para ver el detalle</span>
+        </div>
+        <div id="heat"></div>
+        <div class="legend" id="heatLegend" style="margin-top:6px"></div>
+      </div>
+      <div class="card detail" id="detail"></div>
+    </div>
+  </section>
+
+  <!-- 02 hire or agency -->
+  <section class="pane" id="hire">
+    <div class="ha">
+      <div class="card side">
+        <div>
+          <div class="lbl" data-t="unitLbl">Unidad</div>
+          <div class="unitpick" id="unitpick" style="margin-top:6px"></div>
+        </div>
+        <p class="bigq" id="hq"></p>
+        <div class="ctl">
+          <div class="top"><span class="lbl" data-t="shareLbl">Turnos del contratado que reemplazan agencia</span><output id="shareOut"></output></div>
+          <input type="range" id="share" min="0" max="100" step="5" value="100">
+          <span class="hint" data-t="shareHint">El resto reemplaza horas extra, que cuestan casi lo mismo que un turno propio.</span>
+        </div>
+        <div class="ctl">
+          <div class="top"><span class="lbl" data-t="fillLbl">Meses para cubrir el puesto</span><output id="fillOut"></output></div>
+          <input type="range" id="fill" min="1" max="8" step="0.5" value="3">
+        </div>
+        <div class="res" id="oneRes"></div>
+      </div>
+      <div class="main">
+        <div class="card panel">
+          <h4 data-t="curveT">Una contratación (0,9 FTE): flujo acumulado contra seguir pagando agencia</h4>
+          <span class="hint" data-t="curveH">Mes 0 = se aprueba el puesto. Búsqueda sin costo, 6 semanas de orientación pagas, después cada mes ahorra.</span>
+          <div id="curve" style="margin-top:6px"></div>
+        </div>
+        <div class="card panel">
+          <h4 data-t="planT">Plan de contrataciones del hospital</h4>
+          <span class="hint" data-t="planH">Cambiá las contrataciones por unidad. Los turnos nuevos reemplazan primero agencia, después turnos bajo ratio, después horas extra.</span>
+          <div style="overflow-x:auto;margin-top:6px"><table class="plan" id="plan"></table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 schedule -->
+  <section class="pane" id="sched">
+    <div class="sc">
+      <div class="card grid">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+          <div class="metric" id="which"></div>
+          <div class="legend" id="schLegend"></div>
+        </div>
+        <div id="grid"></div>
+      </div>
+      <div class="card side2" id="side2"></div>
+    </div>
+  </section>
+</main>
+<script src="av-common.js"></script>
+<script>
+const T = {
+  es: {
+    board: 'tablero de dotación', clock: 'ene 2025 – oct 2026 · 5 unidades · 122 camas',
+    tab1: 'Ratio por turno', tab2: '¿Contratar o pagar agencia?', tab3: 'Cronograma de 3N',
+    heatHint: 'Pasá el mouse por una celda · clic en una unidad para ver el detalle',
+    metrics: { short: '% bajo el ratio', over: '% con enfermeros de más', agency: 'Gasto en agencia', vac: 'Puestos vacantes (FTE)' },
+    k1: 'en agencia en 2025', k1b: (x) => `a este ritmo en 2026 (${x} ene-oct)`,
+    k2: 'de los turnos bajo el ratio legal', k3: 'de los turnos con enfermeros de más', k4: 'facturado dos veces por una agencia (18 turnos)',
+    unitLbl: 'Unidad', short: 'Bajo ratio', over: 'De más', wd: 'Semana', we: 'Finde', D: 'Día', N: 'Noche',
+    agency: 'Agencia', ot: 'Horas extra', census: 'Pacientes (pico)', need: 'Enfermeros necesarios', worked: 'Trabajaron', vac: 'Vacantes', budget: 'Presupuesto', staffed: 'Dotación',
+    a25: 'Agencia 2025', a26: 'Agencia ene-oct 2026', shortTot: 'Turnos bajo ratio', overTot: 'Turnos de más',
+    verdict: {
+      ICU: 'Nunca llegó a su presupuesto: 5 a 8 FTE vacantes todo el período. Es la que más gasta en agencia y la que más turnos tiene bajo el ratio.',
+      STEP: 'Pasó a step-down en abril 2026 (1:3 en vez de 1:4): ~1,8 enfermeros más por turno con los mismos pacientes. El presupuesto subió recién en julio y sin cubrir.',
+      MS4: 'Un pico en el verano austral 2025-26 que desapareció tras 8 contrataciones en el 2.º trimestre de 2026.',
+      MS5: 'Renunciaron 15 enfermeros con experiencia entre junio y diciembre 2025, tras el cambio de jefatura. Se está reconstruyendo.',
+      PEDS: 'Estacional: los pacientes suben ~50% de diciembre a febrero. Casi sin vacantes.',
+    },
+    clickUnit: 'Clic en el nombre de una unidad',
+    hq: (u, be) => `¿Conviene contratar en ${u}? Sí, si cada contratado reemplaza al menos ${be} turnos de agencia por semana.`,
+    shareLbl: 'Turnos del contratado que reemplazan agencia', shareHint: 'El resto reemplaza horas extra, que cuestan casi lo mismo que un turno propio.',
+    fillLbl: 'Meses para cubrir el puesto',
+    r1: 'mes en que se recupera', r2: 'ahorro por mes después', r3: 'costo único (orientación)', never: 'nunca',
+    curveT: 'Una contratación (0,9 FTE): flujo acumulado contra seguir pagando agencia',
+    curveH: 'Mes 0 = se aprueba el puesto. Búsqueda sin costo, 6 semanas de orientación pagas, después cada mes ahorra.',
+    months: 'meses desde que se aprueba el puesto', be: 'se recupera',
+    planT: 'Plan de contrataciones del hospital',
+    planH: 'Cambiá las contrataciones por unidad. Los turnos nuevos reemplazan primero agencia, después turnos bajo ratio, después horas extra. Las contrataciones de 3N le devuelven turnos al pool flotante, que cubre la agencia de otras unidades (ese ahorro se le cuenta a 3N).',
+    cols: ['Unidad', 'Contrataciones', 'Agencia/sem', 'Bajo ratio/sem', 'Extra/sem', 'Ahorro neto/año'],
+    total: 'Total', planFoot: (t) => `Ahorro neto ${t.net} por año · costo único ${t.one} · ${t.short} turnos bajo ratio cubiertos por año${t.pay ? ' · se recupera en ~' + t.pay + ' meses' : ''}`,
+    reco: 'recomendado',
+    which: { draft: 'Borrador de la jefa', opt: 'Modelo optimizado' },
+    lg: { D: 'día', N: 'noche', C: 'C = jefe de turno', pto: 'licencia', edu: 'capacitación', pref: '• pidió franco' },
+    grp: { days: 'Solo días', nights: 'Solo noches', rotating: 'Rotativos' },
+    float: 'Pool', agencyRow: 'Agencia', totalRow: 'Total', needRow: 'Necesarios',
+    costT: 'Costo extra del período', costCols: ['', 'Borrador', 'Modelo'],
+    costRows: { 'overtime $': 'Horas extra', 'float $': 'Pool flotante', 'agency $': 'Agencia', 'goodwill $': 'Francos no respetados', 'total $': 'Total' },
+    shiftsRows: { 'overtime shifts': 'turnos extra', 'agency shifts': 'turnos de agencia', 'prefer-off broken': 'francos pedidos no respetados' },
+    issuesT: (n) => `${n} reglas rotas en el borrador`, okT: 'El modelo cumple todas las reglas.',
+    rule: {
+      'charge nurse count': 'Turno sin jefe de turno', 'charge not qualified': 'Jefe de turno no habilitado', 'more than 3 in a row': 'Más de 3 turnos seguidos',
+      'overtime above limit': 'Horas extra que no ofreció', 'day shift after a night': 'Día después de una noche', 'more than 4 in a week': 'Más de 4 turnos en la semana',
+      'fewer shifts than owed': 'Menos turnos de los que debe', 'works on approved pto': 'Trabaja en su licencia aprobada',
+    },
+    cellTip: { work: 'Trabaja', charge: 'jefe de turno', off: 'Libre', pto: 'Licencia aprobada', edu: 'Capacitación', pref: 'Pidió franco' },
+    sumTip: (n, need, f, a) => `${n} enfermeros (necesita ${need}) · ${f} del pool · ${a} de agencia`,
+    nurseTip: (n) => `${n.id} · ${n.fte} FTE · debe ${n.owed} turnos · extra hasta ${n.extra} · US$${n.rate}/h${n.charge ? ' · puede ser jefe' : ''}`,
+  },
+  en: {
+    board: 'staffing board', clock: 'Jan 2025 – Oct 2026 · 5 units · 122 beds',
+    tab1: 'Ratio by shift', tab2: 'Hire or pay agency?', tab3: '3N schedule',
+    heatHint: 'Hover a cell · click a unit name for the detail',
+    metrics: { short: '% below ratio', over: '% overstaffed', agency: 'Agency spend', vac: 'Vacant positions (FTE)' },
+    k1: 'on agency in 2025', k1b: (x) => `pace for 2026 (${x} Jan-Oct)`,
+    k2: 'of shifts below the legal ratio', k3: 'of shifts with more nurses than needed', k4: 'billed twice by one agency (18 shifts)',
+    unitLbl: 'Unit', short: 'Below ratio', over: 'Overstaffed', wd: 'Weekday', we: 'Weekend', D: 'Day', N: 'Night',
+    agency: 'Agency', ot: 'Overtime', census: 'Patients (peak)', need: 'RNs needed', worked: 'RNs worked', vac: 'Vacant', budget: 'Budget', staffed: 'Staffed',
+    a25: 'Agency 2025', a26: 'Agency Jan-Oct 2026', shortTot: 'Shifts below ratio', overTot: 'Shifts overstaffed',
+    verdict: {
+      ICU: 'Never reached its budget: 5 to 8 FTE vacant the whole time. The biggest agency spender and the unit most often below ratio.',
+      STEP: 'Became step-down in April 2026 (1:3 instead of 1:4): ~1.8 more RNs per shift for the same patients. Budget only rose in July, still unfilled.',
+      MS4: 'A bump in winter 2025-26 that went away after 8 hires in Q2 2026.',
+      MS5: '15 experienced nurses resigned June to December 2025, after the manager change. Rebuilding.',
+      PEDS: 'Seasonal: census rises ~50% from December to February. Almost no vacancy.',
+    },
+    clickUnit: 'Click a unit name',
+    hq: (u, be) => `Should ${u} hire? Yes, if each hire replaces at least ${be} agency shifts a week.`,
+    shareLbl: "Share of the hire's shifts that replace agency", shareHint: 'The rest replace overtime, which costs about the same as a staff shift.',
+    fillLbl: 'Months to fill the post',
+    r1: 'month it pays back', r2: 'saved per month after', r3: 'one-time cost (orientation)', never: 'never',
+    curveT: 'One hire (0.9 FTE): cumulative cash vs keeping agency',
+    curveH: 'Month 0 = the post is approved. Recruiting costs nothing, 6 paid weeks of orientation, then every month saves.',
+    months: 'months since the post is approved', be: 'pays back',
+    planT: 'Hospital hiring plan',
+    planH: "Change the hires per unit. New shifts replace agency first, then below-ratio shifts, then overtime. 3N's hires hand float shifts back to the pool, which covers other units' agency (that saving is credited to 3N).",
+    cols: ['Unit', 'Hires', 'Agency/wk', 'Below ratio/wk', 'OT/wk', 'Net saving/yr'],
+    total: 'Total', planFoot: (t) => `Net saving ${t.net} a year · one-time ${t.one} · ${t.short} below-ratio shifts covered a year${t.pay ? ' · repaid in ~' + t.pay + ' months' : ''}`,
+    reco: 'recommended',
+    which: { draft: "Manager's draft", opt: 'Optimized model' },
+    lg: { D: 'day', N: 'night', C: 'C = charge nurse', pto: 'PTO', edu: 'education', pref: '• asked to be off' },
+    grp: { days: 'Days only', nights: 'Nights only', rotating: 'Rotating' },
+    float: 'Float', agencyRow: 'Agency', totalRow: 'Total', needRow: 'Needed',
+    costT: 'Extra cost for the pay period', costCols: ['', 'Draft', 'Model'],
+    costRows: { 'overtime $': 'Overtime', 'float $': 'Float pool', 'agency $': 'Agency', 'goodwill $': 'Broken "prefer off"', 'total $': 'Total' },
+    shiftsRows: { 'overtime shifts': 'overtime shifts', 'agency shifts': 'agency shifts', 'prefer-off broken': '"prefer off" broken' },
+    issuesT: (n) => `${n} rules broken in the draft`, okT: 'The model follows every rule.',
+    rule: {
+      'charge nurse count': 'Shift without a charge nurse', 'charge not qualified': 'Charge nurse not qualified', 'more than 3 in a row': 'More than 3 shifts in a row',
+      'overtime above limit': "Overtime they didn't offer", 'day shift after a night': 'Day shift after a night', 'more than 4 in a week': 'More than 4 shifts in a week',
+      'fewer shifts than owed': 'Fewer shifts than owed', 'works on approved pto': 'Works on approved PTO',
+    },
+    cellTip: { work: 'Works', charge: 'charge nurse', off: 'Off', pto: 'Approved PTO', edu: 'Education', pref: 'Asked to be off' },
+    sumTip: (n, need, f, a) => `${n} RNs (needs ${need}) · ${f} float · ${a} agency`,
+    nurseTip: (n) => `${n.id} · ${n.fte} FTE · owes ${n.owed} shifts · extra up to ${n.extra} · $${n.rate}/h${n.charge ? ' · charge-capable' : ''}`,
+  },
+};
+let D, state = { tab: 'ratio', metric: 'short', unit: 'MS5', hu: 'ICU', which: 'draft', issue: null, hires: null };
+const L = () => T[AV.lang];
+const $ = (id) => document.getElementById(id);
+
+function setLang(l) {
+  AV.lang = l; document.documentElement.lang = l;
+  document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === l));
+  document.querySelectorAll('[data-t]').forEach((e) => { const v = L()[e.dataset.t]; if (typeof v === 'string') e.textContent = v; });
+  const u = new URL(location); u.searchParams.set('lang', l); history.replaceState(null, '', u);
+  renderAll();
+}
+function setTab(t) {
+  state.tab = t;
+  document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === t));
+  document.querySelectorAll('.pane').forEach((p) => p.classList.toggle('on', p.id === t));
+  renderAll();
+}
+
+/* ---------- 01 ratio board ---------- */
+function renderKpis() {
+  const k = D.key, l = L();
+  $('kpis').innerHTML = `
+    <div class="card kpi money"><b>${AV.usdm(k.agency_2025)} → ${AV.usdm(k.agency_2026_run_rate, 1)}</b><span>${l.k1} → ${l.k1b(AV.usdm(k.agency_2026_jan_oct))}</span></div>
+    <div class="card kpi breach"><b>${AV.pct(k.short_pct)}</b><span>${l.k2}</span></div>
+    <div class="card kpi over"><b>${AV.pct(k.over_pct)}</b><span>${l.k3}</span></div>
+    <div class="card kpi"><b>${AV.usd(k.double_billed_usd)}</b><span>${l.k4}</span></div>`;
+}
+function metricVal(u, i) {
+  const m = state.metric;
+  if (m === 'short') return D.short_pct[u][i];
+  if (m === 'over') return D.over_pct[u][i];
+  if (m === 'agency') return D.agency[u][i];
+  return Math.max(0, D.fte[u].budget[i] - D.fte[u].staffed[i]);
+}
+function colorFor(v) {
+  const m = state.metric;
+  const max = { short: 45, over: 55, agency: 160000, vac: 12 }[m];
+  const t = Math.min(1, v / max);
+  const base = m === 'over' ? [37, 99, 235] : m === 'agency' ? [185, 28, 28] : m === 'vac' ? [16, 42, 58] : [194, 65, 12];
+  const mix = (a, b) => Math.round(255 + (a - 255) * (0.06 + 0.94 * Math.pow(t, 0.85)));
+  return `rgb(${mix(base[0])},${mix(base[1])},${mix(base[2])})`;
+}
+function renderHeat() {
+  const l = L();
+  $('metric').innerHTML = Object.entries(l.metrics).map(([k, v]) => `<button data-m="${k}" aria-pressed="${state.metric === k}">${v}</button>`).join('');
+  $('metric').querySelectorAll('button').forEach((b) => (b.onclick = () => { state.metric = b.dataset.m; renderHeat(); }));
+  const W = 760, lw = 92, top = 18, ch = 46, cw = (W - lw - 4) / D.months.length, H = top + ch * 5 + 24;
+  const svg = AV.svg($('heat'), W, H);
+  D.months.forEach((m, i) => {
+    if (i % 3 === 0 && i < D.months.length - 2) { const t = AV.s('text', { x: lw + i * cw + cw / 2, y: 12, 'text-anchor': 'middle', 'font-size': 10, fill: AV.css('muted') }, svg); t.textContent = AV.month(m); }
+  });
+  // step-down marker
+  const sd = D.months.indexOf('2026-04');
+  AV.s('line', { x1: lw + sd * cw, x2: lw + sd * cw, y1: top - 2, y2: top + ch * 5 + 2, stroke: AV.css('ink'), 'stroke-dasharray': '3 3' }, svg);
+  const tt = AV.s('text', { x: lw + sd * cw + 3, y: H - 6, 'font-size': 10, fill: AV.css('ink-2') }, svg);
+  tt.textContent = AV.lang === 'es' ? '← 3N pasa a step-down (1:3)' : '← 3N becomes step-down (1:3)';
+  tt.setAttribute('text-anchor', 'start');
+  AV.UNITS.forEach((u, r) => {
+    const y = top + r * ch;
+    const g = AV.s('g', { class: 'rowlab' }, svg);
+    AV.s('rect', { x: 0, y: y + 2, width: lw - 6, height: ch - 4, rx: 6, fill: state.unit === u ? AV.css('ink') : 'transparent' }, g);
+    AV.s('rect', { x: 6, y: y + ch / 2 - 5, width: 10, height: 10, rx: 2, fill: AV.css(u) }, g);
+    const t = AV.s('text', { x: 22, y: y + ch / 2 + 4, 'font-size': 12, 'font-weight': 600, fill: state.unit === u ? '#fff' : AV.css('ink'), 'font-family': 'var(--sans)' }, g);
+    t.textContent = AV.unit(u);
+    g.addEventListener('click', () => { state.unit = u; renderHeat(); renderDetail(); });
+    D.months.forEach((m, i) => {
+      const v = metricVal(u, i);
+      const c = AV.s('rect', { class: 'cell', x: lw + i * cw + 1, y: y + 2, width: cw - 2, height: ch - 4, rx: 3, fill: colorFor(v) }, svg);
+      c.addEventListener('pointermove', (ev) => AV.tip(cellTip(u, i), ev));
+      c.addEventListener('pointerleave', () => AV.tip(null));
+      c.addEventListener('click', () => { state.unit = u; renderHeat(); renderDetail(); });
+      if (state.metric !== 'agency' && cw > 26) {
+        const tx = AV.s('text', { x: lw + i * cw + cw / 2, y: y + ch / 2 + 4, 'text-anchor': 'middle', 'font-size': 10, 'pointer-events': 'none', fill: v > ({ short: 25, over: 30, vac: 6 }[state.metric]) ? '#fff' : AV.css('ink-2') }, svg);
+        tx.textContent = AV.nf(v, 0);
+      }
+    });
+  });
+  const leg = { short: [0, 45, '%'], over: [0, 55, '%'], agency: [0, 160000, '$'], vac: [0, 12, 'FTE'] }[state.metric];
+  const fmt = (v) => (leg[2] === '$' ? AV.usdk(v) : AV.nf(v) + (leg[2] === '%' ? '%' : ' FTE'));
+  $('heatLegend').innerHTML = [0, .25, .5, .75, 1].map((f) => `<span><i class="sw" style="background:${colorFor(leg[1] * f)};border:1px solid var(--rule)"></i>${fmt(leg[1] * f)}${f === 1 ? '+' : ''}</span>`).join('');
+}
+function cellTip(u, i) {
+  const l = L(), r = AV.row;
+  const vac = D.fte[u].budget[i] - D.fte[u].staffed[i];
+  return `<span class="t">${AV.unit(u)} · ${AV.month(D.months[i], true)}</span>` +
+    r(l.short, AV.pct(D.short_pct[u][i])) + r(l.over, AV.pct(D.over_pct[u][i])) +
+    r(l.census, AV.nf(D.census[u][i], 1)) + r(l.need + ' / ' + l.worked, AV.nf(D.needed[u][i], 1) + ' / ' + AV.nf(D.worked[u][i], 1)) +
+    r(l.agency, AV.usd(D.agency[u][i]) + ` (${D.agency_shifts[u][i]})`) + r(l.ot, AV.usd(D.overtime[u][i])) +
+    r(l.staffed + ' / ' + l.budget, AV.nf(D.fte[u].staffed[i], 1) + ' / ' + AV.nf(D.fte[u].budget[i], 1) + ' FTE') +
+    (D.leavers[u][i] ? r(AV.lang === 'es' ? 'Renuncias' : 'Resignations', D.leavers[u][i]) : '');
+}
+function renderDetail() {
+  const u = state.unit, l = L(), st = D.slots, tot = D.unit_totals[u];
+  const cell = (kind, sl) => {
+    const v = st[kind][u][sl];
+    const bg = kind === 'short' ? `rgba(194,65,12,${0.08 + v / 60})` : `rgba(37,99,235,${0.08 + v / 70})`;
+    return `<div class="c" style="background:${bg};color:${v > 28 ? '#fff' : 'var(--ink)'}">${AV.nf(v, 0)}%</div>`;
+  };
+  $('detail').innerHTML = `
+    <h3><i class="dot" style="background:var(--${u})"></i>${AV.unit(u)}</h3>
+    <div class="mini">
+      <div><b>${AV.usdk(tot.agency25)}</b><span>${l.a25}</span></div>
+      <div><b>${AV.usdk(tot.agency26)}</b><span>${l.a26}</span></div>
+      <div><b style="color:var(--breach)">${AV.pct(tot.short)}</b><span>${l.shortTot}</span></div>
+      <div><b style="color:var(--over)">${AV.pct(tot.over)}</b><span>${l.overTot}</span></div>
+    </div>
+    <div>
+      <div class="slots">
+        <span class="h" style="text-align:left;color:var(--breach)">${l.short}</span><span class="h">${l.D}</span><span class="h">${l.N}</span>
+        <span>${l.wd}</span>${cell('short', 'wdD')}${cell('short', 'wdN')}
+        <span>${l.we}</span>${cell('short', 'weD')}${cell('short', 'weN')}
+        <span class="h" style="text-align:left;color:var(--over);padding-top:6px">${l.over}</span><span class="h" style="padding-top:4px">${l.D}</span><span class="h" style="padding-top:4px">${l.N}</span>
+        <span>${l.wd}</span>${cell('over', 'wdD')}${cell('over', 'wdN')}
+        <span>${l.we}</span>${cell('over', 'weD')}${cell('over', 'weN')}
+      </div>
+    </div>
+    <div class="verdict">${l.verdict[u]}</div>
+    <div id="spark"></div>`;
+  // agency sparkline with leavers
+  const W = 280, H = 70, svg = AV.svg($('spark'), W, H), vals = D.agency[u], max = Math.max(...vals, 1);
+  const x = AV.lin(0, vals.length - 1, 4, W - 4), y = AV.lin(0, max, H - 14, 18);
+  AV.s('path', { d: 'M' + vals.map((v, i) => `${x(i)},${y(v)}`).join('L'), fill: 'none', stroke: AV.css(u), 'stroke-width': 2 }, svg);
+  vals.forEach((v, i) => {
+    if (D.leavers[u][i]) AV.s('circle', { cx: x(i), cy: H - 6, r: 1.5 + D.leavers[u][i], fill: AV.css('breach'), opacity: .7 }, svg);
+    const hit = AV.s('rect', { x: x(i) - 6, y: 0, width: 12, height: H, fill: 'transparent' }, svg);
+    hit.addEventListener('pointermove', (ev) => AV.tip(`<span class="t">${AV.month(D.months[i], true)}</span>${AV.row(L().agency, AV.usd(v))}${AV.row(AV.lang === 'es' ? 'Renuncias' : 'Resignations', D.leavers[u][i])}`, ev));
+    hit.addEventListener('pointerleave', () => AV.tip(null));
+  });
+  const cap = AV.s('text', { x: 4, y: 10, 'font-size': 9.5, fill: AV.css('muted') }, svg);
+  cap.textContent = AV.lang === 'es' ? 'agencia por mes · ● renuncias' : 'agency per month · ● resignations';
+}
+
+/* ---------- 02 hire or agency ---------- */
+function renderHire() {
+  const l = L(), u = state.hu;
+  if (!state.hires) { state.hires = {}; AV.UNITS.forEach((x) => (state.hires[x] = D.rec[x].hires)); }
+  $('unitpick').innerHTML = AV.UNITS.map((x) => `<button data-u="${x}" style="--u:var(--${x})" aria-pressed="${x === u}">${AV.unit(x)}</button>`).join('');
+  $('unitpick').querySelectorAll('button').forEach((b) => (b.onclick = () => { state.hu = b.dataset.u; $('fill').value = D.rec[b.dataset.u].fill_months; renderHire(); }));
+  const be = D.econ[u].breakeven_agency_shifts_per_week;
+  $('hq').textContent = l.hq(AV.unit(u), AV.nf(be, 1));
+  const share = +$('share').value / 100, fill = +$('fill').value;
+  $('shareOut').textContent = Math.round(share * 100) + '%';
+  $('fillOut').textContent = AV.nf(fill, 1);
+  const cc = AV.cashCurve(D, u, share, fill);
+  $('oneRes').innerHTML = `
+    <div class="${cc.be ? 'good' : 'bad'}"><b>${cc.be ? AV.nf(cc.be, 1) : l.never}</b><span>${l.r1}</span></div>
+    <div class="${cc.monthly > 0 ? 'good' : 'bad'}"><b>${AV.usdk(cc.monthly)}</b><span>${l.r2}</span></div>
+    <div><b>${AV.usdk(D.econ[u].one_time_per_hire)}</b><span>${l.r3}</span></div>`;
+  // curve, with the other units faint for comparison
+  const W = 700, H = 230, m = { l: 56, r: 14, t: 12, b: 30 }, svg = AV.svg($('curve'), W, H);
+  const all = AV.UNITS.map((x) => ({ x, c: AV.cashCurve(D, x, share, x === u ? fill : D.rec[x].fill_months) }));
+  const vals = all.flatMap((a) => a.c.pts.map((p) => p[1]));
+  const lo = Math.min(...vals, -10000), hi = Math.max(...vals, 10000);
+  const x = AV.lin(0, 30, m.l, W - m.r), y = AV.lin(lo, hi, H - m.b, m.t);
+  const ax = AV.s('g', { class: 'axis' }, svg);
+  const step = AV.nice((hi - lo) / 5);
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
+    AV.s('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v === 0 ? AV.css('ink') : AV.css('grid') }, ax);
+    const t = AV.s('text', { x: m.l - 6, y: y(v) + 3.5, 'text-anchor': 'end' }, ax); t.textContent = AV.usdk(v);
+  }
+  for (let t = 0; t <= 30; t += 6) { const tx = AV.s('text', { x: x(t), y: H - m.b + 14, 'text-anchor': 'middle' }, ax); tx.textContent = t; }
+  const xl = AV.s('text', { x: W - m.r, y: H - 4, 'text-anchor': 'end' }, ax); xl.textContent = l.months;
+  all.forEach(({ x: un, c }) => {
+    const me = un === u;
+    AV.s('path', { d: 'M' + c.pts.map(([t, v]) => `${x(t)},${y(v)}`).join('L'), fill: 'none', stroke: AV.css(un), 'stroke-width': me ? 3 : 1.2, opacity: me ? 1 : 0.28 }, svg);
+  });
+  if (cc.be) {
+    AV.s('circle', { cx: x(cc.be), cy: y(0), r: 5, fill: AV.css(u), stroke: '#fff', 'stroke-width': 2 }, svg);
+    const t = AV.s('text', { x: x(cc.be) + 8, y: y(0) - 8, 'font-size': 11, 'font-weight': 700, fill: AV.css('ink') }, svg);
+    t.textContent = `${l.be}: ${AV.lang === 'es' ? 'mes' : 'month'} ${AV.nf(cc.be, 1)}`;
+  }
+  const hit = AV.s('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: 'transparent' }, svg);
+  hit.addEventListener('pointermove', (ev) => {
+    const bb = svg.getBoundingClientRect(), t = Math.max(0, Math.min(30, ((ev.clientX - bb.left) / bb.width * W - m.l) / (W - m.l - m.r) * 30));
+    const idx = Math.round(t / 0.25);
+    AV.tip(`<span class="t">${AV.lang === 'es' ? 'Mes' : 'Month'} ${AV.nf(idx * 0.25, 1)}</span>` + all.map(({ x: un, c }) => AV.row(`<i class="dot" style="background:var(--${un})"></i> ${AV.unit(un)}`, AV.usdk(c.pts[idx][1]))).join(''), ev);
+  });
+  hit.addEventListener('pointerleave', () => AV.tip(null));
+  renderPlan();
+}
+function renderPlan() {
+  const l = L(), p = AV.hirePlan(D, state.hires), t = p.total;
+  let rows = AV.UNITS.map((u) => {
+    const r = p[u], e = D.econ[u];
+    // savings from float that 3N hands back are credited to 3N, whose hires free it
+    const floatCredit = u === 'STEP' ? AV.UNITS.reduce((acc, x) => acc + 52 * p[x].agencyByFloat * D.econ[x].agency_cost_per_shift, 0) : 0;
+    const net = 52 * (r.agency * e.agency_cost_per_shift + r.ot * e.ot_cost_per_shift) - r.payroll + floatCredit;
+    const reco = D.rec[u].hires;
+    return `<tr class="${u === state.hu ? 'sel' : ''}"><td><i class="dot" style="background:var(--${u})"></i> ${AV.unit(u)}</td>
+      <td><span class="stepper"><button data-d="-1" data-u="${u}" aria-label="−">−</button><b>${r.hires}</b><button data-d="1" data-u="${u}" aria-label="+">+</button></span> <span class="hint">(${reco})</span></td>
+      <td>${AV.nf(r.agency + r.agencyByFloat, 1)} / ${AV.nf(D.plan[u].agency, 1)}</td><td>${AV.nf(r.short + r.shortByFloat, 1)} / ${AV.nf(D.plan[u].short, 1)}</td><td>${AV.nf(r.ot, 1)}</td>
+      <td style="color:${net >= 0 ? 'var(--teal)' : 'var(--breach)'}">${AV.usdk(net)}</td></tr>`;
+  }).join('');
+  $('plan').innerHTML = `<thead><tr>${l.cols.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows}</tbody>
+    <tfoot><tr><td>${l.total}</td><td>${t.hires} <span class="hint">(14 ${l.reco})</span></td><td></td><td></td><td></td><td style="color:${t.net >= 0 ? 'var(--teal)' : 'var(--breach)'}">${AV.usdk(t.net)}</td></tr>
+    <tr><td colspan="6" style="font-family:var(--sans);font-weight:400;font-size:12.5px;color:var(--ink-2);text-align:left;padding-top:8px">${l.planFoot({ net: AV.usdk(t.net), one: AV.usdk(t.oneTime), short: AV.nf(t.shortShifts), pay: t.payback ? AV.nf(t.payback) : null })}</td></tr></tfoot>`;
+  $('plan').querySelectorAll('button[data-d]').forEach((b) => (b.onclick = () => {
+    const u = b.dataset.u; state.hires[u] = Math.max(0, Math.min(12, state.hires[u] + +b.dataset.d)); state.hu = u; renderHire();
+  }));
+}
+
+/* ---------- 03 schedule ---------- */
+function renderSched() {
+  const l = L(), S = D.sched, which = state.which;
+  $('which').innerHTML = Object.entries(l.which).map(([k, v]) => `<button data-w="${k}" aria-pressed="${which === k}">${v}</button>`).join('');
+  $('which').querySelectorAll('button').forEach((b) => (b.onclick = () => { state.which = b.dataset.w; state.issue = null; renderSched(); }));
+  $('schLegend').innerHTML = `<span><i class="sw" style="background:#e3a13b"></i>${l.lg.D}</span><span><i class="sw" style="background:#1e3a5f"></i>${l.lg.N}</span><span>${l.lg.C}</span>
+    <span><i class="sw" style="background:repeating-linear-gradient(135deg,#cfd8dc 0 2px,#eef1f2 2px 5px)"></i>${l.lg.pto}</span>
+    <span><i class="sw" style="background:repeating-linear-gradient(45deg,#a7d8d1 0 2px,#e5f4f1 2px 5px)"></i>${l.lg.edu}</span><span>${l.lg.pref}</span>`;
+  const asg = S[which], by = {}, cnt = {}, fl = {}, ag = {};
+  asg.forEach(([d, s, id, role]) => {
+    const k = d + '|' + s;
+    cnt[k] = (cnt[k] || 0) + 1;
+    if (id === 'FLOAT') fl[k] = (fl[k] || 0) + 1; else if (id === 'AGENCY') ag[k] = (ag[k] || 0) + 1; else by[id + '|' + k] = role;
+  });
+  const reqs = {}; S.requests.forEach(([id, d, t]) => (reqs[id + '|' + d] = t));
+  // which issues to flag
+  const issues = which === 'draft' ? S.issues : [];
+  const badNurse = new Set(), badShift = new Set(), focus = state.issue != null ? issues[state.issue] : null;
+  const shiftKey = (lab) => { // "Tue 08 Dec D" -> "2026-12-08|D"
+    const m = lab.match(/(\d{2}) (Nov|Dec) ([DN])/); if (!m) return null;
+    return `2026-${m[2] === 'Nov' ? '11' : '12'}-${m[1]}|${m[3]}`;
+  };
+  issues.forEach(([rule, who]) => { if (/^E\d/.test(who)) badNurse.add(who); else { const k = shiftKey(who); if (k) badShift.add(k); } });
+  const cols = []; S.dates.forEach((d) => ['D', 'N'].forEach((s) => cols.push([d, s])));
+  let h = '<table><thead><tr><th></th>';
+  S.dates.forEach((d) => {
+    const dt = new Date(d + 'T12:00:00'), we = dt.getDay() === 0 || dt.getDay() === 6;
+    h += `<th colspan="2" class="${we ? 'we' : ''}" title="${AV.day(d)}">${dt.toLocaleDateString(AV.lang === 'es' ? 'es-AR' : 'en-US', { weekday: 'narrow' })}${dt.getDate()}</th><th></th>`;
+  });
+  h += '</tr><tr><th></th>' + cols.map(([d, s], i) => `<th class="${badShift.has(d + '|' + s) ? 'bad' : ''}">${s}</th>` + (i % 2 ? '<th></th>' : '')).join('') + '</tr></thead><tbody>';
+  const focusNurse = focus && /^E\d/.test(focus[1]) ? focus[1] : null, focusShift = focus && !focusNurse ? shiftKey(focus[1]) : null;
+  ['days', 'nights', 'rotating'].forEach((pat) => {
+    h += `<tr class="grp"><td colspan="${1 + cols.length * 1.5}">${l.grp[pat]}</td></tr>`;
+    S.nurses.filter((n) => n.pattern === pat).forEach((n) => {
+      const bad = badNurse.has(n.id);
+      h += `<tr><td class="nm ${bad ? 'bad' : ''}" data-n="${n.id}">${AV.esc(n.name.split(',')[0])}, ${AV.esc(n.name.split(', ')[1]?.[0] || '')}.<span class="pat">${n.fte}</span></td>`;
+      cols.forEach(([d, s], i) => {
+        const k = n.id + '|' + d + '|' + s, role = by[k], rq = reqs[n.id + '|' + d];
+        let cls = 'c';
+        if (role) cls += ' ' + s; else if (rq === 'pto_approved') cls += ' pto'; else if (rq === 'education') cls += ' edu';
+        if (rq === 'prefer_off' && (role || (s === 'D' && !by[n.id + '|' + d + '|N']))) cls += ' pref';
+        if (focusNurse === n.id && role) cls += ' flag';
+        if (focusShift === d + '|' + s && role) cls += ' flag';
+        h += `<td class="${cls}" data-k="${k}">${role === 'c' ? 'C' : ''}</td>` + (i % 2 ? '<td class="c gap"></td>' : '');
+      });
+      h += '</tr>';
+    });
+  });
+  h += '<tr class="sep"><td></td></tr>';
+  const sumRow = (lab, fn, cl) => '<tr class="sum"><td class="nm">' + lab + '</td>' + cols.map(([d, s], i) => { const [v, c] = fn(d + '|' + s); return `<td class="c ${c || ''}" data-s="${d}|${s}">${v}</td>` + (i % 2 ? '<td class="c gap"></td>' : ''); }).join('') + '</tr>';
+  h += sumRow(l.float, (k) => [fl[k] || '', 'fl']);
+  h += sumRow(l.agencyRow, (k) => [ag[k] || '', 'ag']);
+  h += sumRow(l.totalRow, (k) => [`${cnt[k] || 0}`, (cnt[k] || 0) < S.needed[k] ? 'short' : '']);
+  h += sumRow(l.needRow, (k) => [S.needed[k], '']);
+  h += '</tbody></table>';
+  $('grid').innerHTML = h;
+  const nurse = Object.fromEntries(S.nurses.map((n) => [n.id, n]));
+  $('grid').querySelectorAll('td[data-k]').forEach((td) => {
+    td.addEventListener('pointermove', (ev) => {
+      const [id, d, s] = td.dataset.k.split('|'), role = by[td.dataset.k], rq = reqs[id + '|' + d], n = nurse[id];
+      const what = role ? `${l.cellTip.work} · ${s === 'D' ? l.D : l.N}${role === 'c' ? ' · ' + l.cellTip.charge : ''}` : l.cellTip.off;
+      const rqt = rq === 'pto_approved' ? l.cellTip.pto : rq === 'education' ? l.cellTip.edu : rq === 'prefer_off' ? l.cellTip.pref : '';
+      AV.tip(`<span class="t">${AV.esc(n.name)} · ${AV.day(d)}</span>${what}${rqt ? '<br>' + rqt : ''}`, ev);
+    });
+    td.addEventListener('pointerleave', () => AV.tip(null));
+  });
+  $('grid').querySelectorAll('td[data-n]').forEach((td) => {
+    td.addEventListener('pointermove', (ev) => { const n = nurse[td.dataset.n]; AV.tip(`<span class="t">${AV.esc(n.name)}</span>${l.nurseTip(n)}`, ev); });
+    td.addEventListener('pointerleave', () => AV.tip(null));
+  });
+  $('grid').querySelectorAll('td[data-s]').forEach((td) => {
+    td.addEventListener('pointermove', (ev) => { const k = td.dataset.s, [d, s] = k.split('|'); AV.tip(`<span class="t">${AV.day(d)} · ${s === 'D' ? l.D : l.N}</span>${l.sumTip(cnt[k] || 0, S.needed[k], fl[k] || 0, ag[k] || 0)}<br>p80: ${S.p80[k]} · ${AV.lang === 'es' ? 'pool disponible' : 'float available'}: ${S.floatcap[k]}`, ev); });
+    td.addEventListener('pointerleave', () => AV.tip(null));
+  });
+  renderSide();
+}
+const ES_WORDS = [[/charge nurses/g, 'jefes de turno'], [/\bfrom\b/g, 'desde'], [/extra, limit/g, 'extra, límite'], [/worked, owes/g, 'trabajados, debe'], [/week of/g, 'semana del'],
+  [/N -> next day D/g, 'N → D al día siguiente'], [/\bMon\b/g, 'lun'], [/\bTue\b/g, 'mar'], [/\bWed\b/g, 'mié'], [/\bThu\b/g, 'jue'], [/\bFri\b/g, 'vie'], [/\bSat\b/g, 'sáb'], [/\bSun\b/g, 'dom'],
+  [/\bDec\b/g, 'dic'], [/\bNov\b/g, 'nov'], [/AGENCY/g, 'AGENCIA']];
+const trIssue = (t) => { const n = D.sched.nurses.find((x) => x.id === t); if (n) return `${n.name} (${t})`; if (AV.lang !== 'es') return t.replace(/N -> next day D/, 'N → next-day D'); return ES_WORDS.reduce((s, [re, r]) => s.replace(re, r), t); };
+function renderSide() {
+  const l = L(), C = D.sched.cost, dr = C['manager draft'], op = C['optimized'];
+  const money = ['overtime $', 'float $', 'agency $', 'goodwill $', 'total $'];
+  let h = `<div class="lbl">${l.costT}</div><table class="costs"><tr>${l.costCols.map((c) => `<th>${c}</th>`).join('')}</tr>` +
+    money.map((k) => `<tr class="${k === 'total $' ? 'tot' : ''}"><td>${l.costRows[k]}</td><td>${AV.usd(dr[k])}</td><td style="${k === 'total $' ? 'color:var(--teal)' : ''}">${AV.usd(op[k])}</td></tr>`).join('') + '</table>';
+  h += '<div class="hint">' + Object.entries(l.shiftsRows).map(([k, v]) => `${v}: <b class="mono">${dr[k]}</b> → <b class="mono">${op[k]}</b>`).join(' · ') + '</div>';
+  if (state.which === 'draft') {
+    h += `<div class="lbl">${l.issuesT(D.sched.issues.length)}</div><ul class="issues">` +
+      D.sched.issues.map(([rule, who, det], i) => `<li data-i="${i}" class="${state.issue === i ? 'on' : ''}"><b>${l.rule[rule] || rule}</b><br><span class="mono" style="font-size:11.5px">${AV.esc(trIssue(who))}${det ? ' · ' + AV.esc(trIssue(det)) : ''}</span></li>`).join('') + '</ul>';
+  } else h += `<div class="ok">✓ ${l.okT}</div>`;
+  $('side2').innerHTML = h;
+  $('side2').querySelectorAll('li[data-i]').forEach((li) => (li.onclick = () => { state.issue = state.issue === +li.dataset.i ? null : +li.dataset.i; renderSched(); }));
+}
+
+function renderAll() {
+  if (!D) return;
+  renderKpis();
+  if (state.tab === 'ratio') { renderHeat(); renderDetail(); }
+  if (state.tab === 'hire') renderHire();
+  if (state.tab === 'sched') renderSched();
+}
+fetch('av.json').then((r) => r.json()).then((d) => {
+  D = d;
+  document.querySelectorAll('[data-lang]').forEach((b) => (b.onclick = () => setLang(b.dataset.lang)));
+  document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => setTab(b.dataset.tab)));
+  $('share').oninput = renderHire; $('fill').oninput = renderHire;
+  $('fill').value = D.rec[state.hu].fill_months;
+  const t = new URLSearchParams(location.search).get('tab'); if (t) state.tab = t;
+  setLang(AV.lang); setTab(state.tab);
+});
+</script>
+</body>
+</html>

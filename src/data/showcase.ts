@@ -30,6 +30,12 @@ export const themes: Record<string, { accent: string; paper: string; short: L; f
     field: { es: 'Inmobiliaria', en: 'Property management' },
     method: { es: 'NLP bilingüe', en: 'Bilingual NLP' },
   },
+  'control-calidad-moldeo': {
+    short: { es: 'Calidad SPC', en: 'SPC quality' },
+    accent: '#f2b705', paper: '#efece3',
+    field: { es: 'Manufactura', en: 'Manufacturing' },
+    method: { es: 'Control estadístico + causa raíz', en: 'SPC + root cause' },
+  },
 };
 export const fallbackTheme = {
   accent: '#4fd1c5', paper: '#ffffff', short: { es: 'Proyecto', en: 'Project' },

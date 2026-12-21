@@ -42,6 +42,12 @@ export const themes: Record<string, { accent: string; paper: string; short: L; f
     field: { es: 'Lavaderos de autos', en: 'Car washes' },
     method: { es: 'Inferencia causal (DiD)', en: 'Causal inference (DiD)' },
   },
+  'segmentos-vivero': {
+    short: { es: 'Vivero', en: 'Garden center' },
+    accent: '#5e9a3a', paper: '#f5f0e6',
+    field: { es: 'Retail / viveros', en: 'Garden retail' },
+    method: { es: 'Segmentación + causal', en: 'Segmentation + causal' },
+  },
 };
 export const fallbackTheme = {
   accent: '#4fd1c5', paper: '#ffffff', short: { es: 'Proyecto', en: 'Project' },

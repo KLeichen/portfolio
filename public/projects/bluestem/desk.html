@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bluestem · Fuel card audit desk</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="bs.css">
+<style>
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; min-height: 640px; overflow: hidden; }
+  header.bar { display: flex; align-items: center; gap: 16px; padding: 0 16px; height: 50px; border-bottom: 1px solid var(--line); background: var(--bg-2); flex: none; }
+  .brand { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+  .brand b { font: 700 20px/1 var(--cond); letter-spacing: .02em; text-transform: uppercase; }
+  .brand span { font: 12px var(--mono); color: var(--muted); }
+  nav.tabs { display: flex; gap: 2px; margin-left: 8px; }
+  nav.tabs button { background: none; border: 0; color: var(--ink-2); font: 600 14px var(--cond); letter-spacing: .06em; text-transform: uppercase; padding: 15px 12px 13px; cursor: pointer; border-bottom: 2px solid transparent; }
+  nav.tabs button[aria-selected="true"] { color: var(--amber); border-bottom-color: var(--amber); }
+  header .sp { flex: 1; }
+  main { flex: 1; display: grid; grid-template-columns: 250px minmax(0, 1fr) 320px; min-height: 0; }
+  aside.side { border-right: 1px solid var(--line); padding: 14px 14px 10px; overflow-y: auto; background: var(--bg-2); }
+  .lbl { font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+  .cap { display: flex; align-items: center; gap: 8px; }
+  .cap input { flex: 1; accent-color: var(--amber); }
+  .cap b { font: 700 22px var(--cond); color: var(--amber); width: 40px; text-align: right; }
+  .mix { margin: 12px 0 14px; }
+  .mixbar { display: flex; height: 12px; border-radius: 3px; overflow: hidden; background: var(--panel-2); }
+  .mixbar span { display: block; height: 100%; }
+  .mixleg { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 12px; margin-top: 8px; color: var(--ink-2); }
+  .mixleg i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+  .mixleg .n { font-family: var(--mono); color: var(--ink); text-align: right; }
+  .rg { margin-top: 10px; }
+  .rg h4 { margin: 10px 0 4px; font: 600 12px var(--sans); color: var(--ink-2); }
+  .rule { display: grid; grid-template-columns: 16px 1fr auto; gap: 6px; align-items: center; font-size: 12.5px; padding: 3px 0; cursor: pointer; }
+  .rule input { accent-color: var(--amber); margin: 0; }
+  .rule .fa { font: 11px var(--mono); color: var(--muted); }
+  .rule.off span:not(.fa) { color: var(--muted); text-decoration: line-through; }
+  section.center { min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+  .view { flex: 1; min-height: 0; overflow: auto; display: none; }
+  .view.on { display: block; }
+  table.q { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.q th { position: sticky; top: 0; background: var(--bg); z-index: 1; text-align: left; font: 700 10.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 9px 8px; border-bottom: 1px solid var(--line-2); }
+  table.q td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
+  table.q tr { cursor: pointer; }
+  table.q tbody tr:hover { background: var(--panel); }
+  table.q tr.sel { background: var(--amber-soft); }
+  table.q td.r { font: 12px var(--mono); color: var(--muted); }
+  table.q td.kd i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  .sbar { display: inline-block; width: 54px; height: 6px; background: var(--panel-2); border-radius: 3px; vertical-align: middle; margin-right: 6px; overflow: hidden; }
+  .sbar span { display: block; height: 100%; background: var(--amber); }
+  td.why { min-width: 200px; }
+  td.why .chip { margin: 1px 3px 1px 0; font-size: 11px; padding: 1px 7px; }
+  .cut td { border-top: 2px dashed var(--amber); }
+  .below { opacity: .45; }
+  aside.det { border-left: 1px solid var(--line); overflow-y: auto; padding: 14px; background: var(--bg-2); }
+  .det h3 { margin: 14px 0 6px; font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .tele { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; }
+  .tele .ln { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; }
+  .tele .ln span:first-child { color: var(--muted); }
+  .tele .ok { color: var(--teal); } .tele .bad { color: var(--red); }
+  ul.rs { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  ul.rs li { font-size: 12.5px; padding: 7px 9px; border-radius: 6px; background: var(--panel); border-left: 3px solid var(--amber); }
+  ul.rs li.off { opacity: .4; }
+  ul.rs li .pb { display: flex; align-items: center; gap: 6px; margin-top: 4px; font: 11px var(--mono); color: var(--muted); }
+  ul.rs li .pb span { flex: 1; height: 4px; background: var(--panel-2); border-radius: 2px; overflow: hidden; }
+  ul.rs li .pb span i { display: block; height: 100%; background: var(--amber); }
+  .formula { font: 12px var(--mono); color: var(--ink-2); background: var(--panel); border: 1px dashed var(--line-2); border-radius: 6px; padding: 8px 10px; margin-top: 8px; }
+  .formula b { color: var(--amber); }
+  .empty { color: var(--muted); font-size: 13px; padding: 30px 10px; text-align: center; }
+  #map svg { display: block; width: 100%; height: 100%; }
+  .mapbar { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
+  .mapwrap { position: relative; height: calc(100% - 46px); min-height: 420px; }
+  .rtbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .rtbl th, .rtbl td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  .rtbl th { font: 700 10.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); position: sticky; top: 0; background: var(--bg); }
+  .rtbl td.n { font-family: var(--mono); text-align: right; }
+  .bar2 { display: inline-flex; width: 140px; height: 8px; border-radius: 2px; overflow: hidden; background: var(--panel-2); vertical-align: middle; }
+  .bar2 i { display: block; height: 100%; }
+  .grp { font: 600 11px var(--mono); padding: 2px 6px; border-radius: 4px; }
+  .grp.strong { color: var(--red); background: var(--red-soft); } .grp.weak { color: var(--amber); background: var(--amber-soft); } .grp.policy { color: var(--ink-2); background: var(--panel-2); }
+  .intro { padding: 10px 14px; font-size: 13px; color: var(--ink-2); border-bottom: 1px solid var(--line); }
+  @media (max-width: 1080px) { table.q td:nth-child(5) .muted, table.q td:nth-child(7) .num { display: none; } table.q td, table.q th { padding-left: 6px; padding-right: 6px; } td.why { min-width: 0; } .sbar { width: 44px; margin-right: 0; } }
+  .detx { display: none; }
+  @media (max-width: 1080px) { aside.det.show .detx { display: block; position: sticky; top: 0; margin: -6px -6px 6px auto; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer; z-index: 2; } }
+  @media (max-width: 1080px) { main { grid-template-columns: 220px minmax(0, 1fr); } aside.det { display: none; } aside.det.show { display: block; position: fixed; right: 0; top: 50px; bottom: 0; width: 320px; z-index: 30; box-shadow: -10px 0 30px #000; } }
+  @media (max-width: 760px) { body { overflow: auto; } main { grid-template-columns: 1fr; } aside.side { border-right: 0; border-bottom: 1px solid var(--line); } .view { max-height: 70vh; } .brand span { display: none; } }
+</style>
+</head>
+<body>
+<div class="hazard"></div>
+<header class="bar">
+  <div class="brand"><b>Bluestem</b><span id="sub"></span></div>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="sp"></div>
+  <div class="seg" role="group" aria-label="Language"><button data-lang="es">ES</button><button data-lang="en">EN</button></div>
+</header>
+<main>
+  <aside class="side" id="side"></aside>
+  <section class="center">
+    <div class="view on" id="queue"></div>
+    <div class="view" id="map"></div>
+    <div class="view" id="rulesv"></div>
+  </section>
+  <aside class="det" id="det"></aside>
+</main>
+<script src="common.js"></script>
+<script src="desk.js"></script>
+</body>
+</html>

@@ -38,7 +38,7 @@ const { Content } = await render(entry);
   <div class="content"><Content /></div>
 
   {p.embed && (
-    <div class="embed">
+    <div class="embed" id="demo">
       <h2>{t(lang, 'project.tool')}</h2>
       <iframe src={p.embed} title={p.title} loading="lazy" style={p.embedHeight ? `height:${p.embedHeight}px` : undefined}></iframe>
     </div>

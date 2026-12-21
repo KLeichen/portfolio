@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fernhill · customer field guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fh.css">
+<style>
+  body { min-height: 100vh; }
+  header { display: flex; align-items: center; gap: 18px; padding: 14px 20px 0; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
+  .brand { display: flex; align-items: baseline; gap: 10px; padding-bottom: 12px; }
+  .brand b { font: 600 20px/1 var(--serif); letter-spacing: -.01em; }
+  .brand i { font: italic 400 13px var(--serif); color: var(--muted); }
+  nav { display: flex; gap: 2px; margin-left: auto; }
+  nav button { border: 0; background: none; padding: 10px 12px 11px; font-size: 13.5px; color: var(--ink-2); border-bottom: 2.5px solid transparent; transition: color .15s, border-color .15s; }
+  nav button:hover { color: var(--ink); }
+  nav button.on { color: var(--ink); border-color: var(--leaf); font-weight: 600; }
+  main { padding: 18px 20px 20px; }
+  .pane { display: none; } .pane.on { display: block; animation: fade .25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .lead { margin: 0 0 14px; color: var(--ink-2); font-size: 14px; max-width: 70em; }
+  .lead b { color: var(--ink); }
+  /* field guide */
+  .fg { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; }
+  .map { padding: 12px 12px 8px; position: relative; }
+  .map svg { width: 100%; height: auto; display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .spec { padding: 18px 20px; position: relative; overflow: hidden; }
+  .spec .latin { font: italic 400 14px var(--serif); color: var(--muted); }
+  .spec h2 { font: 600 30px/1.05 var(--serif); margin: 2px 0 6px; letter-spacing: -.015em; }
+  .spec .blurb { color: var(--ink-2); font-size: 13.5px; margin: 0 0 12px; min-height: 40px; }
+  .spec .plate { position: absolute; right: 18px; top: 16px; font: 600 11px var(--mono); color: var(--muted); border: 1px solid var(--rule); border-radius: 4px; padding: 3px 6px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .stat { background: var(--paper); border-radius: 8px; padding: 8px 10px; }
+  .stat b { display: block; font: 600 19px/1.1 var(--mono); }
+  .stat span { font-size: 11.5px; color: var(--muted); }
+  .sub { font: 600 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 12px 0 6px; }
+  .months, .hours { display: grid; gap: 3px; align-items: end; height: 54px; }
+  .months { grid-template-columns: repeat(12, 1fr); }
+  .hours { grid-template-columns: repeat(13, 1fr); height: 38px; }
+  .bar { border-radius: 3px 3px 0 0; min-height: 2px; transition: height .35s cubic-bezier(.2,.8,.2,1), filter .15s; }
+  .bar:hover { filter: brightness(1.12); }
+  .mlab { display: grid; grid-template-columns: repeat(12, 1fr); font: 10px var(--mono); color: var(--muted); text-align: center; margin-top: 2px; }
+  .hlab { display: flex; justify-content: space-between; font: 10px var(--mono); color: var(--muted); margin-top: 2px; }
+  .mix { display: flex; height: 14px; border-radius: 4px; overflow: hidden; }
+  .mix div { transition: width .35s; }
+  .tops { margin: 6px 0 0; padding: 0; list-style: none; font-size: 13px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; }
+  .tops li { display: flex; justify-content: space-between; border-bottom: 1px dotted var(--rule); padding: 2px 0; }
+  .tops li span:last-child { font-family: var(--mono); color: var(--muted); font-size: 12px; }
+  /* sorter */
+  .sorter { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; }
+  .sliders { padding: 16px 18px; }
+  .sl { margin: 10px 0 14px; }
+  .sl label { display: flex; justify-content: space-between; font-size: 13px; }
+  .sl label b { font: 600 13px var(--mono); }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .rules { padding: 14px 16px; }
+  .rule { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 8px; font-size: 13.5px; color: var(--muted); transition: background .2s, color .2s; }
+  .rule .n { font: 600 12px var(--mono); }
+  .rule .to { font-size: 12.5px; white-space: nowrap; }
+  .rule.pass { color: var(--ink-2); }
+  .rule.hit { background: var(--paper); color: var(--ink); font-weight: 500; box-shadow: inset 3px 0 0 var(--hitc, var(--leaf)); }
+  .rule .ck { font: 600 12px var(--mono); width: 18px; text-align: center; }
+  .result { display: flex; gap: 14px; align-items: center; margin-top: 12px; padding: 14px 16px; border-radius: 10px; background: var(--paper); }
+  .result .dot { width: 42px; height: 42px; border-radius: 50%; flex: none; transition: background .25s; }
+  .result h3 { margin: 0; font: 600 22px/1.1 var(--serif); }
+  .result p { margin: 3px 0 0; font-size: 13px; color: var(--ink-2); }
+  /* inactive */
+  .inact { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+  .waffle { padding: 14px 14px 10px; }
+  .cols { display: grid; grid-template-columns: 1fr .8fr 1.55fr; gap: 14px; }
+  .col h4 { margin: 0 0 2px; font: 600 15px var(--serif); }
+  .col .cnt { font: 600 12px var(--mono); color: var(--muted); margin-bottom: 8px; }
+  .cells { display: grid; grid-template-columns: repeat(auto-fill, 8px); gap: 2px; }
+  .cell { width: 8px; height: 8px; border-radius: 2px; transition: opacity .2s, transform .1s; }
+  .cell:hover { transform: scale(1.6); }
+  .cell.dim { opacity: .13; }
+  .coupon { padding: 16px 18px; }
+  .coupon .opt { display: grid; gap: 6px; margin: 8px 0 14px; }
+  .opt button { text-align: left; border: 1px solid var(--rule); background: var(--card); border-radius: 8px; padding: 8px 10px; font-size: 13px; transition: border-color .15s, background .15s; }
+  .opt button.on { border-color: var(--ink); background: var(--paper); font-weight: 600; }
+  .big { font: 600 28px/1.05 var(--mono); }
+  .kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; font-size: 13px; margin-top: 10px; }
+  .kv span:nth-child(even) { font-family: var(--mono); text-align: right; }
+  /* planner */
+  .planner { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; }
+  .chart { padding: 12px 12px 6px; }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .ctl { padding: 16px 18px; }
+  .seg2 { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; margin: 6px 0 12px; }
+  .seg2 button { border: 0; background: var(--card); padding: 7px 11px; font-size: 13px; }
+  .seg2 button.on { background: var(--ink); color: var(--paper); }
+  .marks { position: relative; height: 28px; line-height: 1.25; text-align: center; font: 10.5px var(--mono); color: var(--muted); margin-top: -2px; }
+  .marks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .marks span:first-child { transform: translateX(-30%); }
+  .mixbar { display: flex; height: 16px; border-radius: 4px; overflow: hidden; margin-top: 6px; }
+  .mixbar div { transition: width .3s; }
+  .small { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .foot { font-size: 11.5px; color: var(--muted); font-style: italic; margin-top: 12px; }
+  @media (max-width: 860px) { .fg, .sorter, .inact, .planner { grid-template-columns: 1fr; } nav { margin-left: 0; overflow-x: auto; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>Fernhill</b><i id="tagline"></i></div>
+  <nav id="tabs"></nav>
+</header>
+<main>
+  <section class="pane on" id="p-guide"></section>
+  <section class="pane" id="p-sort"></section>
+  <section class="pane" id="p-inactive"></section>
+  <section class="pane" id="p-plan"></section>
+  <p class="foot" id="foot"></p>
+</main>
+<script src="fh-common.js"></script>
+<script src="guide.js"></script>
+</body>
+</html>

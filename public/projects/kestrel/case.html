@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kestrel · 8D quality report</title>
+<meta name="description" content="Caso completo: control estadístico de procesos y causa raíz en una planta de inyección de plástico (escenario simulado).">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kq.css">
+<style>
+  html[lang=es] [lang=en], html[lang=en] [lang=es] { display: none !important; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 22px; }
+  .prose { max-width: 740px; }
+  nav.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
+  nav.top .wrap { display: flex; align-items: center; gap: 14px; height: 50px; }
+  nav.top .home { font: 600 13px var(--mono); text-decoration: none; color: var(--ink); white-space: nowrap; }
+  nav.top .tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+  nav.top .tabs::-webkit-scrollbar { display: none; }
+  nav.top .tabs a { font: 600 13px var(--cond); letter-spacing: .04em; text-decoration: none; color: var(--ink-2); padding: 5px 9px; border-radius: 3px; white-space: nowrap; }
+  nav.top .tabs a.on { background: var(--ink); color: var(--hz); }
+  .langsw { font: 600 12px var(--mono); }
+  .hero { padding: 46px 0 34px; border-bottom: 3px solid var(--ink); }
+  .formhead { display: grid; grid-template-columns: repeat(4, 1fr); border: 1.5px solid var(--ink); margin-bottom: 26px; font-size: 13px; background: var(--card); }
+  .formhead div { padding: 7px 10px; border-right: 1px solid var(--rule); }
+  .formhead div:last-child { border-right: 0; }
+  .formhead .lbl { display: block; font-size: 10px; }
+  .formhead b { font: 600 14px var(--mono); }
+  .hero h1 { font: 700 clamp(34px, 5.4vw, 58px)/1.0 var(--cond); letter-spacing: -.01em; margin: 0 0 16px; max-width: 920px; text-transform: uppercase; }
+  .hero .lede { font-size: 19px; color: var(--ink-2); max-width: 780px; margin: 0; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 28px; }
+  .kpi { padding: 14px 16px; border-top: 4px solid var(--ink); }
+  .kpi b { display: block; font: 700 34px/1.05 var(--cond); }
+  .kpi span { font-size: 13.5px; color: var(--ink-2); display: block; margin-top: 4px; }
+  .kpi.red { border-top-color: var(--sig); } .kpi.green { border-top-color: var(--ok); } .kpi.hz { border-top-color: var(--hz); }
+  section { padding: 54px 0 6px; scroll-margin-top: 54px; }
+  .sh { display: grid; grid-template-columns: 64px 1fr; gap: 16px; align-items: start; border-top: 2px solid var(--ink); padding-top: 14px; margin-bottom: 10px; }
+  .sh .d { font: 700 30px/1 var(--cond); background: var(--ink); color: var(--hz); text-align: center; padding: 8px 0; border-radius: 3px; }
+  .sh h2 { font: 700 clamp(26px, 3.4vw, 34px)/1.05 var(--cond); margin: 0; text-transform: uppercase; }
+  .sh p { margin: 4px 0 0; color: var(--muted); font: 500 13px var(--mono); }
+  h3 { font: 700 21px/1.2 var(--cond); margin: 32px 0 6px; text-transform: uppercase; letter-spacing: .01em; }
+  p { margin: 10px 0; }
+  .prose p, .prose li { color: #2f363d; }
+  .fig { margin: 16px 0 8px; padding: 14px 14px 10px; overflow-x: auto; }
+  .fig svg { width: 100%; height: auto; display: block; }
+  .fig .cap { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .fig h4 { margin: 0 0 8px; font: 700 15px var(--cond); text-transform: uppercase; letter-spacing: .03em; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .row2 > * { min-width: 0; }
+  .callout { border-left: 4px solid var(--hz); background: var(--card); padding: 12px 16px; border-radius: 0 5px 5px 0; margin: 16px 0; }
+  .callout.red { border-color: var(--sig); }
+  .isnot td:first-child { font: 600 12px var(--mono); text-transform: uppercase; color: var(--muted); width: 90px; }
+  .isnot td.is { background: #fdf1d6; } .isnot td.not { background: #eef0ee; }
+  .heat td.c { text-align: center; font: 700 18px var(--mono); }
+  .verdict { font: 700 11.5px var(--mono); letter-spacing: .06em; padding: 3px 7px; border: 2px solid currentColor; border-radius: 3px; white-space: nowrap; }
+  .v-wrong { color: var(--sig); } .v-part { color: #b7791f; } .v-right { color: var(--ok); }
+  .quote { font: italic 19px/1.5 var(--sans); color: var(--ink-2); border-left: 4px solid var(--ink); padding: 4px 0 4px 18px; margin: 18px 0; max-width: 760px; }
+  .quote cite { display: block; font: 500 13px var(--mono); font-style: normal; color: var(--muted); margin-top: 6px; }
+  .cta { display: inline-flex; gap: 8px; align-items: center; font: 600 14px var(--cond); letter-spacing: .04em; text-transform: uppercase; text-decoration: none; background: var(--ink); color: var(--hz); padding: 8px 13px; border-radius: 3px; margin-top: 6px; }
+  code { font: 13px var(--mono); background: var(--paper-2); padding: 1px 5px; border-radius: 3px; }
+  footer { margin: 70px 0 40px; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 13.5px; }
+  @media (max-width: 760px) { .kpis { grid-template-columns: 1fr 1fr; } .row2 { grid-template-columns: 1fr; } .formhead { grid-template-columns: 1fr 1fr; } .sh { grid-template-columns: 48px 1fr; } }
+</style>
+</head>
+<body>
+<div class="hazard"></div>
+<nav class="top"><div class="wrap">
+  <a class="home" id="home" href="/">← Kevin Leichen</a>
+  <div class="tabs" id="tabs">
+    <a href="#d0">D0</a><a href="#d1">D1</a><a href="#d2">D2</a><a href="#d3">D3</a><a href="#d4">D4</a><a href="#d5">D5</a><a href="#d6">D6</a><a href="#d7">D7</a><a href="#d8">D8</a>
+  </div>
+  <a class="langsw" id="langsw" href="#">EN</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div class="formhead">
+    <div><span class="lbl"><span lang="es">Cliente</span><span lang="en">Client</span></span><b>Kestrel Molded Products</b></div>
+    <div><span class="lbl"><span lang="es">Cliente final</span><span lang="en">End customer</span></span><b>Ostara Cosmetics</b></div>
+    <div><span class="lbl"><span lang="es">Piezas</span><span lang="en">Parts</span></span><b>CAP-24 · CAP-28</b></div>
+    <div><span class="lbl"><span lang="es">Datos</span><span lang="en">Data</span></span><b>2 mar – 29 nov 2026</b></div>
+  </div>
+  <div class="lbl" style="margin-bottom:10px"><span lang="es">Informe 8D · control estadístico de procesos y causa raíz</span><span lang="en">8D report · statistical process control and root cause</span></div>
+  <h1><span lang="es">Tapas que se rajan: dos cosas rotas y una resina más húmeda</span><span lang="en">Cracking caps: two broken things and one wetter resin</span></h1>
+  <p class="lede"><span lang="es">Una planta de inyección con 6 prensas pasó de 5 a 61 reclamos por mes de su mayor cliente, que amenazó con irse si no bajaban de 10 antes de marzo. Cada uno tenía su teoría. Con 4.727 corridas, sus muestras de calidad y 223 reclamos rastreados hasta la corrida que los fabricó, encontré las tres causas reales, armé un plan con costos y una regla para enterarse en días, no en meses.</span><span lang="en">An injection molding plant with 6 presses went from 5 to 61 complaints a month from its biggest customer, who threatened to leave unless they dropped under 10 by March. Everyone had a theory. Using 4,727 production runs, their QC samples and 223 complaints traced back to the run that made them, I found the three real causes, built a costed plan, and a rule that catches the next problem in days, not months.</span></p>
+  <div class="kpis">
+    <div class="card kpi red"><b>61 → ~5</b><span lang="es">reclamos por mes, hoy y con el plan completo</span><span lang="en">complaints a month, today and with the full plan</span></div>
+    <div class="card kpi green"><b>~US$90k</b><span lang="es">por mes ahorrados, por US$22.300 + US$2.800/mes</span><span lang="en">a month saved, for US$22,300 + US$2,800/month</span></div>
+    <div class="card kpi hz"><b>4 / 5</b><span lang="es">teorías del equipo desmentidas con números</span><span lang="en">team theories proven wrong with numbers</span></div>
+    <div class="card kpi"><b><span lang="es" style="display:inline;font:inherit;color:inherit;margin:0">7 semanas</span><span lang="en" style="display:inline;font:inherit;color:inherit;margin:0">7 weeks</span></b><span lang="es">antes: lo que la regla de vigilancia habría adelantado el aviso</span><span lang="en">earlier: how much sooner the watch rule would have flagged it</span></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+<section id="d0">
+  <div class="sh"><div class="d">D0</div><div><h2><span lang="es">El síntoma</span><span lang="en">The symptom</span></h2><p>complaints.csv · 229 → 223</p></div></div>
+  <div class="prose">
+    <p lang="es">Ostara Cosmetics compra unos US$1,9 millones por año en tapas. Desde fines del verano sus reclamos explotaron: tapas rajadas y tapas que no cierran. En noviembre llegó la advertencia formal: <b>menos de 10 reclamos por mes a fines de marzo, o se llevan el negocio.</b></p>
+    <p lang="en">Ostara Cosmetics buys about US$1.9M a year of caps. Since late summer their complaints exploded: cracked caps and caps that won't seal. In November came the formal warning: <b>under 10 complaints a month by the end of March, or they move the business.</b></p>
+  </div>
+  <div class="card fig"><h4><span lang="es">Reclamos recibidos por mes</span><span lang="en">Complaints received per month</span></h4><svg id="c-recv" viewBox="0 0 900 260"></svg>
+    <div class="cap"><span lang="es">Diciembre: solo del 1 al 11. Pasá el mouse por las barras.</span><span lang="en">December: 1–11 only. Hover the bars.</span></div></div>
+  <div class="quote"><span lang="es">“No quiero teorías, quiero evidencia. Cada corrida tiene su muestra de calidad, así que los datos están. Nadie tuvo tiempo de mirarlos bien.”</span><span lang="en">“I don't want theories, I want evidence. Every run gets a QC sample, so the data is there. Nobody has had time to look at it properly.”</span><cite>Marisol Vega, Quality Manager</cite></div>
+</section>
+
+<section id="d1">
+  <div class="sh"><div class="d">D1</div><div><h2><span lang="es">Los datos: una fila por corrida</span><span lang="en">The data: one row per run</span></h2><p>01_data_audit · 02_cleaning</p></div></div>
+  <div class="prose">
+    <p lang="es">Siete archivos: corridas de producción, inspecciones de calidad, lotes de resina, reclamos, moldes, mantenimiento y clima de planta. Antes de analizar nada armé <b>una tabla limpia con 4.727 corridas</b> (prensa × turno × día) con todo unido: pieza, molde, operario, parámetros, lote y proveedor de resina con su certificado, y el resultado de la muestra. Lo que estaba roto:</p>
+    <p lang="en">Seven files: production runs, QC inspections, resin lots, complaints, molds, maintenance and plant conditions. Before any analysis I built <b>one clean table of 4,727 runs</b> (press × shift × day) with everything joined: part, mold, operator, settings, resin lot and supplier with its certificate, and the QC result. What was broken:</p>
+  </div>
+  <div class="card fig tbl"><table id="t-clean"></table></div>
+  <div class="callout prose"><b lang="es">La trampa del turno noche.</b><b lang="en">The night-shift trap.</b>
+    <span lang="es">Las tapas llevan un código como <code>K4-0912-C</code>. La impresora usa la fecha del calendario, pero la corrida se fecha por el día en que empieza el turno (22:00 a 06:00). 6 de las 8 horas son después de medianoche, así que un código nocturno casi siempre viene de la corrida que empezó <i>el día anterior</i>. Ostara además tipeaba los códigos de 5 formas (<code>K04-0912C</code>, <code>k4 0912 c</code>, <code>K4/0912/C</code>…). Los 223 reclamos quedaron unidos a su corrida.</span>
+    <span lang="en">Caps carry a code like <code>K4-0912-C</code>. The inkjet uses the calendar date, but the run is dated by the day its shift starts (22:00 to 06:00). 6 of the 8 hours are after midnight, so a night code almost always comes from the run that started <i>the day before</i>. Ostara also typed the codes 5 ways (<code>K04-0912C</code>, <code>k4 0912 c</code>, <code>K4/0912/C</code>…). All 223 complaints were linked to their run.</span></div>
+</section>
+
+<section id="d2">
+  <div class="sh"><div class="d">D2</div><div><h2><span lang="es">Describir el problema: es / no es</span><span lang="en">Describe the problem: is / is not</span></h2><p>03_control_charts · gráficos p semanales</p></div></div>
+  <div class="prose">
+    <p lang="es">Armé <b>gráficos de control p</b> (la herramienta clásica de control estadístico de procesos) por prensa, tipo de defecto y semana: la tasa normal sale de marzo–junio y el límite está a 3 errores estándar. Una semana por encima del límite no es azar. El proceso estuvo en control hasta julio. Desde agosto, no.</p>
+    <p lang="en">I built <b>p-charts</b> (the classic statistical process control tool) per press, defect type and week: the normal rate comes from March–June and the limit sits 3 standard errors above. A week above the limit isn't chance. The process was in control until July. From August, it wasn't.</p>
+  </div>
+  <div class="row2">
+    <div class="card fig"><h4><span lang="es">P4 · fisuras por 1.000 piezas</span><span lang="en">P4 · cracks per 1,000 parts</span></h4><svg id="c-p4" viewBox="0 0 480 230"></svg></div>
+    <div class="card fig"><h4><span lang="es">Molde M-07 · piezas incompletas</span><span lang="en">Mold M-07 · short shots</span></h4><svg id="c-m07" viewBox="0 0 480 230"></svg>
+      <div class="cap"><span lang="es">El problema se mudó con el molde de P2 a P5 el 7 de septiembre.</span><span lang="en">The problem moved with the mold from P2 to P5 on 7 September.</span></div></div>
+  </div>
+  <a class="cta" id="lnk-spc" href="board.html"><span lang="es">Explorar las 30 combinaciones prensa × defecto →</span><span lang="en">Explore all 30 press × defect charts →</span></a>
+  <div class="card fig tbl" style="margin-top:18px"><table class="isnot">
+    <thead><tr><th></th><th lang="es">Es</th><th lang="en">Is</th><th lang="es">No es</th><th lang="en">Is not</th></tr></thead>
+    <tbody>
+      <tr><td lang="es">Qué</td><td lang="en">What</td><td class="is"><span lang="es">Fisuras (P4 7–9× lo normal; resto ~2×) y piezas incompletas (~6×)</span><span lang="en">Cracks (P4 7–9× normal; others ~2×) and short shots (~6×)</span></td><td class="not"><span lang="es">Rebaba, rechupes, vetas de color (en control)</span><span lang="en">Flash, sink, colour streaks (in control)</span></td></tr>
+      <tr><td lang="es">Dónde</td><td lang="en">Where</td><td class="is"><span lang="es">Fisuras: P4 sobre todo. Incompletas: donde esté el molde M-07</span><span lang="en">Cracks: mostly P4. Short shots: wherever mold M-07 runs</span></td><td class="not"><span lang="es">Un turno o un operario en particular</span><span lang="en">A particular shift or operator</span></td></tr>
+      <tr><td lang="es">Cuándo</td><td lang="en">When</td><td class="is"><span lang="es">Incompletas desde fines de junio; fisuras desde agosto; empeorando</span><span lang="en">Short shots from late June; cracks from August; getting worse</span></td><td class="not"><span lang="es">Los meses más húmedos (julio fue normal)</span><span lang="en">The most humid months (July was normal)</span></td></tr>
+      <tr><td lang="es">Viejo</td><td lang="en">Old news</td><td class="is" colspan="2"><span lang="es">Vetas en P3 en mayo (alimentador, arreglado el 16/5) y un pico de fisuras en P2 en junio (fusible del secador, 19/6): señales viejas, ya resueltas.</span><span lang="en">P3 colour streaks in May (feeder, fixed 16 May) and a P2 crack blip in June (dryer fuse, 19 June): old signals, already fixed.</span></td></tr>
+    </tbody></table></div>
+</section>
+
+<section id="d3">
+  <div class="sh"><div class="d">D3</div><div><h2><span lang="es">Contención: ¿la inspección frena algo?</span><span lang="en">Containment: does inspection stop anything?</span></h2><p>05_complaints_and_qc</p></div></div>
+  <div class="prose">
+    <p lang="es">Cada corrida tiene una muestra de 200 tapas; si aparecen más de 7 defectos, se retiene y se clasifica entera. <b>Pero la muestra dejó pasar el 97% de las corridas que después generaron un reclamo.</b> El límite cuenta todos los defectos juntos y recién reacciona cuando más del 3,5% está mal; una corrida con 1,5% de fisuras (gravísimo para Ostara) pasa tranquila. Retener sí funciona (2,7 reclamos cada 100 corridas retenidas contra 12,7 liberadas), y las corridas que nadie muestreó dan 30 cada 100.</p>
+    <p lang="en">Every run gets a 200-cap sample; more than 7 defects and it's held and fully sorted. <b>But the sample passed 97% of the runs that later caused a complaint.</b> The limit counts all defects together and only reacts above 3.5% defective; a run with 1.5% cracks (very bad for Ostara) sails through. Holding does work (2.7 complaints per 100 held runs against 12.7 for released ones), and runs nobody sampled make 30 per 100.</p>
+    <p lang="es">¿Endurecer el límite? Lo probé con cuatro reglas: ninguna se paga sola. A US$400 por retención, se clasifican muchas corridas para atrapar pocas: 200 piezas no alcanzan para distinguir una corrida al 1% de una al 0,3%. <b>La contención real es otra: sacar la resina Polyvance de la P4 esta misma semana (costo cero) y volver a poner la alarma del secador a −35 °C.</b></p>
+    <p lang="en">Tighten the limit? I tested four rules: none pays for itself. At US$400 per hold you sort many runs to catch a few: 200 parts can't tell a 1% run from a 0.3% run. <b>The real containment is different: take Polyvance resin off P4 this week (zero cost) and set the dryer alarm back to −35 °C.</b></p>
+  </div>
+  <div class="card fig"><h4><span lang="es">Curva de operación de la muestra</span><span lang="en">Sampling plan operating curve</span></h4><svg id="c-oc" viewBox="0 0 900 250"></svg>
+    <div class="cap"><span lang="es">Probabilidad de retener una corrida según su tasa real de defectos. Pasá el mouse.</span><span lang="en">Chance a run is held, by its true defect rate. Hover it.</span></div></div>
+</section>
+
+<section id="d4">
+  <div class="sh"><div class="d">D4</div><div><h2><span lang="es">Causa raíz</span><span lang="en">Root cause</span></h2><p>04_root_cause · regresión binomial</p></div></div>
+  <h3><span lang="es">Fisuras = resina mojada</span><span lang="en">Cracks = wet resin</span></h3>
+  <div class="prose">
+    <p lang="es">El ABS absorbe agua. Si entra húmedo al cilindro se degrada y la tapa sale frágil: se raja en la rosca al cerrarla. Lo húmedo que llega depende de dos cosas: cuánta agua trae el pellet y cuánto seca el secador.</p>
+    <p lang="en">ABS absorbs water. If it goes into the barrel wet it breaks down and the cap comes out brittle: it cracks at the thread when torqued. How wet it gets depends on two things: how much water the pellets bring and how well the dryer dries.</p>
+  </div>
+  <div class="row2">
+    <div class="card fig tbl"><h4><span lang="es">Fisuras por 1.000 piezas · resina × secador</span><span lang="en">Cracks per 1,000 · resin × dryer</span></h4><table class="heat" id="t-heat"></table>
+      <div class="cap"><span lang="es">Polyvance duplica las fisuras aun con el secador bien; con el secador fallando, 8× lo normal.</span><span lang="en">Polyvance doubles cracks even with a good dryer; with a failing dryer, 8× normal.</span></div></div>
+    <div class="card fig"><h4><span lang="es">Cada lote: humedad del certificado vs fisuras</span><span lang="en">Each lot: certificate moisture vs cracks</span></h4><svg id="c-lots" viewBox="0 0 480 260"></svg>
+      <div class="cap"><span lang="es">Solo corridas con secador bien. “Dentro de especificación” no es “suficientemente seco”.</span><span lang="en">Good-dryer runs only. “In spec” isn't “dry enough”.</span></div></div>
+  </div>
+  <div class="card fig"><h4><span lang="es">El secador de la P4</span><span lang="en">The P4 dryer</span></h4><svg id="c-dew" viewBox="0 0 900 240"></svg>
+    <div class="cap"><span lang="es">Debería estar a −40 °C o más frío. Desde el 20 de agosto se va calentando; la alarma sonó, se reseteó dos veces y el 23/9 se subió el límite a −20 °C para que dejara de sonar.</span><span lang="en">It should run at −40 °C or colder. From 20 August it drifts warmer; the alarm went off, was reset twice, and on 23 Sep the limit was raised to −20 °C so it would stop ringing.</span></div></div>
+  <div class="prose">
+    <p lang="es">Una regresión binomial con todos los factores juntos (resina, punto de rocío, humedad, turno, operario, prensa) confirma la historia: Polyvance ×2,1, cada °C de más en el secador +3% (+5,5% con Polyvance). Y al reemplazar el proveedor por la <b>humedad del certificado</b>, el efecto “marca” desaparece: no es la marca, es el agua.</p>
+    <p lang="en">A binomial regression with every factor at once (resin, dewpoint, humidity, shift, operator, press) confirms the story: Polyvance ×2.1, each extra °C in the dryer +3% (+5.5% with Polyvance). And when the supplier flag is swapped for the <b>certificate moisture</b>, the “brand” effect disappears: it isn't the brand, it's the water.</p>
+  </div>
+  <div class="card fig"><h4><span lang="es">Odds ratios de fisura (95%)</span><span lang="en">Crack odds ratios (95%)</span></h4><svg id="c-forest" viewBox="0 0 900 230"></svg></div>
+  <h3><span lang="es">Incompletas = molde M-07 gastado</span><span lang="en">Short shots = worn mold M-07</span></h3>
+  <div class="prose">
+    <p lang="es">El M-07 (de 2017) estaba normal hasta mediados de junio. Mantenimiento limpió venteos dos veces y anotó “desgaste en cavidades 5-8”. El 7 de septiembre se mudó a la P5: <b>la P2 volvió a lo normal al día siguiente y la P5 saltó</b>. Es el molde, no la prensa. Temperaturas, ciclo y humedad no explican nada (odds ratios ≈ 1).</p>
+    <p lang="en">M-07 (built 2017) was normal until mid-June. Maintenance cleaned the vents twice and noted “wear on cavities 5-8”. On 7 September it moved to P5: <b>P2 went back to normal the next day and P5 jumped</b>. It's the mold, not the press. Temperatures, cycle time and humidity explain nothing (odds ratios ≈ 1).</p>
+  </div>
+  <h3><span lang="es">Las teorías de la planta</span><span lang="en">The plant's theories</span></h3>
+  <div class="row2">
+    <div class="card fig"><h4><span lang="es">Humedad vs fisuras, por mes</span><span lang="en">Humidity vs cracks, by month</span></h4><svg id="c-rh" viewBox="0 0 480 230"></svg></div>
+    <div class="card fig tbl"><table>
+      <thead><tr><th lang="es">Teoría</th><th lang="en">Theory</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b lang="es">Verano húmedo</b><b lang="en">Humid summer</b> · Gus<br><span class="muted" lang="es">Pico de humedad en julio, con fisuras normales.</span><span class="muted" lang="en">Humidity peaked in July, with normal cracks.</span></td><td><span class="verdict v-wrong" lang="es">FALSA</span><span class="verdict v-wrong" lang="en">WRONG</span></td></tr>
+        <tr><td><b lang="es">Turno noche</b><b lang="en">Night shift</b> · Gus<br><span class="muted" lang="es">Misma tasa de fisuras en los 3 turnos.</span><span class="muted" lang="en">Same crack rate on all 3 shifts.</span></td><td><span class="verdict v-wrong" lang="es">FALSA</span><span class="verdict v-wrong" lang="en">WRONG</span></td></tr>
+        <tr><td><b lang="es">Operario nuevo OP-31</b><b lang="en">New operator OP-31</b> · Gus<br><span class="muted" lang="es">Trabaja en la P4 de noche: coincidió con el secador. Mismo resultado que sus compañeros en esa prensa.</span><span class="muted" lang="en">Works P4 nights: coincided with the dryer. Same result as colleagues on that press.</span></td><td><span class="verdict v-wrong" lang="es">FALSA</span><span class="verdict v-wrong" lang="en">WRONG</span></td></tr>
+        <tr><td><b lang="es">“La resina no puede ser”</b><b lang="en">“It can't be the resin”</b> · Dev<br><span class="muted" lang="es">Llega 2,5× más húmeda y duplica las fisuras.</span><span class="muted" lang="en">Arrives 2.5× wetter and doubles cracks.</span></td><td><span class="verdict v-wrong" lang="es">FALSA</span><span class="verdict v-wrong" lang="en">WRONG</span></td></tr>
+        <tr><td><b lang="es">“Las prensas están bien”</b><b lang="en">“The presses are fine”</b> · <span lang="es">Mantenimiento</span><span lang="en">Maintenance</span><br><span class="muted" lang="es">Las prensas sí; el secador de la P4 y el M-07, no.</span><span class="muted" lang="en">The presses are; the P4 dryer and M-07 aren't.</span></td><td><span class="verdict v-part" lang="es">A MEDIAS</span><span class="verdict v-part" lang="en">PARTLY</span></td></tr>
+      </tbody></table></div>
+  </div>
+</section>
+
+<section id="d5">
+  <div class="sh"><div class="d">D5</div><div><h2><span lang="es">Acciones correctivas y su precio</span><span lang="en">Corrective actions, priced</span></h2><p>06_action_plan</p></div></div>
+  <div class="prose">
+    <p lang="es">Para cada prensa tomé sus reclamos reales de septiembre–octubre y los escalé según cuánto baja cada arreglo su tasa de defectos, hasta niveles medidos en la misma planta. Un hallazgo clave: <b>los reclamos crecen ~con el cuadrado de la tasa de defectos</b> (pendiente 2,1 en escala log). Ostara tira alguna tapa suelta, pero un lote con muchas malas frena su línea. Por eso arreglar las prensas malas baja los reclamos mucho más rápido que los defectos.</p>
+    <p lang="en">For each press I took its real September–October complaints and scaled them by how much each fix lowers its defect rate, to levels measured in the same plant. A key finding: <b>complaints grow ~with the square of the defect rate</b> (slope 2.1 on a log scale). Ostara bins the odd bad cap, but a batch full of them stops their line. So fixing the bad presses removes complaints much faster than defects.</p>
+  </div>
+  <div class="card fig"><h4><span lang="es">Reclamos por mes, arreglo por arreglo (acumulado)</span><span lang="en">Complaints per month, fix by fix (cumulative)</span></h4><svg id="c-steps" viewBox="0 0 900 270"></svg></div>
+  <div class="callout red prose"><span lang="es"><b>Hacen falta las tres.</b> Secador + molde dejan ~13 por mes: Polyvance sigue duplicando las fisuras en todas las prensas. La resina seca cuesta US$2.800 por mes y es lo que hace alcanzable la meta, frente a una cuenta de US$1,9 millones.</span><span lang="en"><b>All three are needed.</b> Dryer + mold leave ~13 a month: Polyvance keeps doubling cracks on every press. Dry resin costs US$2,800 a month and it's what makes the target reachable, against a US$1.9M account.</span></div>
+</section>
+
+<section id="d6">
+  <div class="sh"><div class="d">D6</div><div><h2><span lang="es">Implementar y verificar</span><span lang="en">Implement and verify</span></h2><p>06_action_plan · lag 9–45 días</p></div></div>
+  <div class="prose">
+    <p lang="es">Los reclamos llegan entre 9 y 45 días después de fabricar (mediana 26). Diciembre y enero ya están jugados. Con la rueda del secador el 23/12, resina Northfield desde el 1/1 y el M-07 reparado a mediados de enero, <b>febrero llega con ~8 y marzo con ~6</b>: debajo del límite a tiempo.</p>
+    <p lang="en">Complaints arrive 9 to 45 days after production (median 26). December and January are already baked in. With the dryer wheel in on 23 Dec, Northfield resin from 1 Jan and M-07 back by mid-January, <b>February comes in at ~8 and March at ~6</b>: under the limit in time.</p>
+  </div>
+  <a class="cta" id="lnk-plan" href="board.html?tab=plan"><span lang="es">Mover las fechas en el planificador →</span><span lang="en">Move the dates in the planner →</span></a>
+</section>
+
+<section id="d7">
+  <div class="sh"><div class="d">D7</div><div><h2><span lang="es">Que no vuelva a pasar</span><span lang="en">Prevent recurrence</span></h2><p>07_watch_rule · watch_rule.py</p></div></div>
+  <div class="prose">
+    <p lang="es">Una corrida sola no distingue 1% de 0,3%, pero una semana de una prensa (~4.000 piezas) sí. La regla: <b>cada mañana, sumar los últimos 7 días de muestras de cada prensa y revisar en 24 horas la que pase el límite</b>; y un secador por encima de −35 °C dos corridas seguidas va a mantenimiento ese mismo día. La alarma no se sube nunca para silenciarla.</p>
+    <p lang="en">One run can't tell 1% from 0.3%, but one press-week (~4,000 parts) can. The rule: <b>every morning, add up each press's last 7 days of samples and check, within 24 hours, any press above the limit</b>; and a dryer warmer than −35 °C on two runs in a row goes to maintenance the same day. The alarm is never raised to silence it.</p>
+  </div>
+  <div class="card fig tbl"><table>
+    <thead><tr><th lang="es">Problema</th><th lang="en">Problem</th><th lang="es">La regla avisa</th><th lang="en">Rule flags</th><th lang="es">Lo que pasó</th><th lang="en">What happened</th></tr></thead>
+    <tbody>
+      <tr><td lang="es">Fisuras P4 (resina + secador)</td><td lang="en">P4 cracks (resin + dryer)</td><td class="mono"><b>12 ago</b></td><td><span lang="es">Diagnóstico el 14/10, sin arreglar; ola de reclamos en octubre</span><span lang="en">Diagnosed 14 Oct, not fixed; complaint wave in October</span></td></tr>
+      <tr><td lang="es">Incompletas M-07</td><td lang="en">M-07 short shots</td><td class="mono"><b>29 jun</b></td><td><span lang="es">Mantenimiento lo notó el 14/7; cotización recién el 5/10</span><span lang="en">Maintenance noticed 14 Jul; refurb quote only on 5 Oct</span></td></tr>
+      <tr><td lang="es">Vetas P3 (alimentador)</td><td lang="en">P3 colour (feeder)</td><td class="mono"><b>11 may</b></td><td><span lang="es">Arreglado el 16/5</span><span lang="en">Fixed 16 May</span></td></tr>
+      <tr><td lang="es">Falsas alarmas</td><td lang="en">False alarms</td><td class="mono"><b>~1 / 10 días</b></td><td><span lang="es">Para toda la planta, en los meses sanos</span><span lang="en">Plant-wide, in the healthy months</span></td></tr>
+    </tbody></table></div>
+  <a class="cta" id="lnk-watch" href="board.html?tab=watch"><span lang="es">Probar otros límites →</span><span lang="en">Try other limits →</span></a>
+</section>
+
+<section id="d8">
+  <div class="sh"><div class="d">D8</div><div><h2><span lang="es">Cierre</span><span lang="en">Closure</span></h2><p>sign-off</p></div></div>
+  <div class="quote"><span lang="es">“Es exactamente la evidencia que necesitaba para entrar a la oficina de Gus. La tabla de Polyvance con el secador bien es difícil de discutir. Esta semana ‘nunca subir una alarma para silenciarla’ pasa a ser regla escrita, y le voy a pedir a Gus que deje a Marcus (OP-31) en la noche. Se merece una disculpa.”</span><span lang="en">“This is exactly the evidence I needed to walk into Gus's office. The Polyvance table with a good dryer is hard to argue with. This week ‘never raise a dryer alarm to silence it’ becomes a written rule, and I'll ask Gus to keep Marcus (OP-31) on nights. He deserves an apology.”</span><cite>Marisol Vega, Quality Manager</cite></div>
+  <div class="prose">
+    <p lang="es"><b>Entregables:</b> tabla limpia por corrida, 8 notebooks (auditoría, limpieza, gráficos de control, causa raíz, reclamos e inspección, plan de acción, regla de vigilancia, gráficos), un resumen de una página sin jerga para el jefe de planta y el dueño, y <code>watch_rule.py</code> para correr la regla cada mañana.</p>
+    <p lang="en"><b>Deliverables:</b> a clean run-level table, 8 notebooks (audit, cleaning, control charts, root cause, complaints and inspection, action plan, watch rule, charts), a one-page jargon-free summary for the plant manager and owner, and <code>watch_rule.py</code> to run the rule every morning.</p>
+    <p lang="es"><b>Herramientas:</b> Python, pandas, statsmodels (GLM binomial y Poisson), SciPy, matplotlib, gráficos p y reglas de Western Electric.</p>
+    <p lang="en"><b>Tools:</b> Python, pandas, statsmodels (binomial and Poisson GLMs), SciPy, matplotlib, p-charts and Western Electric rules.</p>
+  </div>
+</section>
+<footer><span lang="es">Escenario con datos sintéticos. Kestrel Molded Products, Ostara Cosmetics y sus personas son ficticios.</span><span lang="en">Scenario with synthetic data. Kestrel Molded Products, Ostara Cosmetics and their people are fictional.</span></footer>
+</main>
+<script src="common.js"></script>
+<script src="case.js"></script>
+</body>
+</html>

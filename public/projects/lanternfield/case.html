@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lanternfield Books · caso completo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lf.css">
+<style>
+  body{background:var(--paper)}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 22px 40px}
+  header.hero{background:var(--night);color:#f4ecdc;padding:42px 22px 34px}
+  header.hero .in{max-width:900px;margin:0 auto}
+  header.hero .kick{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--amber-2)}
+  header.hero h1{font:600 38px/1.1 var(--serif);margin:10px 0 12px;max-width:780px}
+  header.hero p{font-size:16.5px;max-width:720px;opacity:.88;margin:0}
+  .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
+  .fact{border-top:2px solid var(--amber);padding-top:8px}
+  .fact b{display:block;font:600 26px/1.1 var(--serif);color:#fff}
+  .fact span{font-size:12.5px;opacity:.8}
+  nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:4px 0 26px;padding:10px 0;border-bottom:1px solid var(--line)}
+  nav.toc a{color:var(--ink-2);text-decoration:none}
+  nav.toc a:hover{color:var(--ink);text-decoration:underline}
+  h2{font:600 26px/1.2 var(--serif);margin:40px 0 10px;display:flex;gap:12px;align-items:baseline}
+  h2 .n{font:500 13px var(--mono);color:var(--amber)}
+  h3{font:600 18px/1.25 var(--serif);margin:22px 0 6px}
+  p,li{font-size:15.5px;line-height:1.6}
+  .fig{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0}
+  .fig .cap{font-size:12.5px;color:var(--muted);margin-top:6px}
+  table.t{width:100%;border-collapse:collapse;font-size:14px}
+  table.t th{text-align:left;font:500 10.5px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding:6px 8px}
+  table.t td{border-bottom:1px dashed var(--line);padding:7px 8px;vertical-align:top}
+  table.t td.r{text-align:right;font-family:var(--mono)}
+  .callout{border-left:4px solid var(--amber);background:#fdf3e1;padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0;font-size:15px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .heat{width:100%;border-collapse:separate;border-spacing:3px;font-size:12.5px}
+  .heat th{font:500 10.5px var(--mono);color:var(--muted);text-transform:uppercase}
+  .heat td{text-align:center;padding:7px 4px;border-radius:5px;font-family:var(--mono)}
+  .heat td.n{text-align:right;font-family:var(--sans);padding-right:8px}
+  .mail{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+  .mail .h{background:var(--night);color:#f4ecdc;padding:10px 14px;font:600 16px var(--serif)}
+  .mail ol{margin:0;padding:10px 14px 12px 34px}
+  .mail li{font-size:14px;margin:4px 0}
+  .mail li small{display:block;color:var(--ink-2);font-size:12.5px}
+  .langbar{position:fixed;top:12px;right:14px;z-index:9}
+  .cta{display:inline-block;margin-top:16px;background:var(--amber);color:#1d1408;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none}
+  @media (max-width:760px){.facts{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}header.hero h1{font-size:29px}}
+</style>
+</head>
+<body>
+<div class="langbar seg" id="langSeg"><button data-l="es">ES</button><button data-l="en">EN</button></div>
+<header class="hero"><div class="in">
+  <div class="kick" data-t="kick"></div>
+  <h1 data-t="h1"></h1>
+  <p data-t="lede"></p>
+  <div class="facts" id="facts"></div>
+</div></header>
+<div class="wrap">
+  <nav class="toc" id="toc"></nav>
+  <div id="body"></div>
+  <p class="foot" data-t="foot" style="padding:30px 0 0"></p>
+</div>
+<script src="lf-kit.js"></script>
+<script>
+let D;
+const S = (es, en) => LF.t(es, en);
+const sections = [
+  ['problem', ['El problema', 'The problem']],
+  ['data', ['Los datos y la limpieza', 'Data and cleaning']],
+  ['habits', ['Cómo leen los socios', 'How members read']],
+  ['test', ['Una prueba justa', 'A fair test']],
+  ['models', ['Siete recomendadores', 'Seven recommenders']],
+  ['cold', ['Socios nuevos', 'New members']],
+  ['january', ['La lista de enero', 'The January list']],
+  ['value', ['Cuánto vale', 'What it is worth']],
+  ['review', ['Revisión y límites', 'Review and limits']],
+  ['next', ['Qué sigue', 'What next']],
+];
+function hero() {
+  document.querySelector('[data-t=kick]').textContent = S('Caso · sistema de recomendación · librería independiente', 'Case · recommendation system · independent bookshop');
+  document.querySelector('[data-t=h1]').textContent = S('Un newsletter "Elegidos para vos" que de verdad elige para cada socio', 'A "Picked for You" newsletter that actually picks for each member');
+  document.querySelector('[data-t=lede]').textContent = S('Lanternfield Books (cinco librerías en Oregon y una tienda web) mandaba los mismos seis libros a 8.000 socios. Con casi tres años de ventas armé un recomendador, lo probé contra lo que la librería ya hacía y entregué la lista de enero: seis libros por socio, cada uno con su motivo.',
+    'Lanternfield Books (five shops in Oregon and a web shop) sent the same six books to 8,000 members. With almost three years of sales I built a recommender, tested it against what the shop already did, and delivered the January list: six books per member, each with its reason.');
+  const sb = D.scoreboard, v = D.value.value;
+  const F = [
+    [LF.fmt(sb.Hybrid['hit@6'] * 100) + ' vs ' + LF.fmt(sb['Staff picks (as sent)']['hit@6'] * 100), S('socios de cada 100 que compraron uno de sus 6 libros (prueba nov-dic)', 'members in 100 who bought one of their 6 books (Nov–Dec test)')],
+    [LF.fmt(D.january.audience), S('emails de enero listos, 0 reglas rotas', 'January emails ready, 0 broken rules')],
+    ['+' + LF.money(v['extra profit / month ($)'].central), S('ganancia extra por mes (rango ' + LF.money(v['extra profit / month ($)'].low) + '–' + LF.money(v['extra profit / month ($)'].high) + ')', 'extra profit a month (range ' + LF.money(v['extra profit / month ($)'].low) + '–' + LF.money(v['extra profit / month ($)'].high) + ')')],
+    [LF.fmt(D.cold['Favourite genres (if ticked)']['hit@6 (ticked genres)'] / D.cold['Bestsellers (everyone)']['hit@6 (ticked genres)'], 1) + '×', S('más aciertos para socios nuevos que marcan sus géneros favoritos', 'more hits for new members who tick favourite genres')],
+  ];
+  document.getElementById('facts').innerHTML = F.map(f => `<div class="fact"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
+  toc.innerHTML = sections.map(([id, l], i) => `<a href="#${id}">${i + 1}. ${l[LF.lang === 'es' ? 0 : 1]}</a>`).join('');
+}
+const h2 = (id, i) => `<h2 id="${id}"><span class="n">${String(i + 1).padStart(2, '0')}</span>${sections[i][1][LF.lang === 'es' ? 0 : 1]}</h2>`;
+function body() {
+  const sb = D.scoreboard, v = D.value, J = D.january;
+  const P = x => `<p>${x}</p>`;
+  let h = '';
+  // 1 problem
+  h += h2('problem', 0);
+  h += P(S('Cada mes los socios de la tarjeta Lantern reciben un email que se llama <i>Picked for You</i>. El nombre mentía: todos recibían los mismos seis libros elegidos por el staff. Lo abría un 38% y compraba alrededor de 1 de cada 85. Odette, la responsable de marketing y socios, quería un email de enero de verdad personalizado y números para convencer al dueño, Ray, que pensaba que alcanzaba con <i>"mandarle a la gente más libros de los autores que ya compró"</i>.',
+    'Every month Lantern Card members get an email called <i>Picked for You</i>. The name was a lie: everyone got the same six staff picks. About 38% opened it and roughly 1 in 85 bought something. Odette, who runs marketing and membership, wanted a truly personal January email and numbers to convince the owner, Ray, who thought it was enough to <i>"send people more books by authors they already bought"</i>.'));
+  h += `<div class="callout">${S('Lo que había que entregar: historial limpio, cómo leen los socios, un recomendador probado de forma justa contra staff picks / más vendidos / regla de Ray, qué hacer con socios nuevos, la lista de enero con motivos y reglas, y su valor en dólares.', 'Deliverables: a clean history, how members read, a recommender tested fairly against staff picks / bestsellers / Ray’s rule, what to do with new members, the January list with reasons and rules, and its value in dollars.')}</div>`;
+  // 2 data
+  h += h2('data', 1);
+  h += P(S('Seis archivos: 300.000 líneas de caja y web (enero 2024 – 20 dic 2026), el catálogo (3.491 ediciones), socios, el log del newsletter de julio a diciembre, los staff picks y las tiendas. Lo importante estaba en los detalles:', 'Six files: 300,000 till and web lines (Jan 2024 – 20 Dec 2026), the catalog (3,491 editions), members, the newsletter log for July–December, the staff picks and the shops. What mattered was in the details:'));
+  const cl = {"editions merged into books": ['Ediciones unidas en libros (tapa dura, rústica y audiolibro del mismo libro, con títulos como "Salt Road, The", ": A Novel", MAYÚSCULAS o "Apellido, Nombre")', 'Editions merged into books (hardcover, paperback and audiobook of one book, with titles like "Salt Road, The", ": A Novel", ALL CAPS or "Last, First")'],
+    "duplicate member ids merged": ['Socios anotados dos veces (mismo email hasheado), unidos al id más viejo', 'Members signed up twice (same hashed email), merged into the oldest id'],
+    "non-member lines (kept for popularity only)": ['Líneas sin socio: solo para listas de más vendidos', 'Non-member lines: used only for bestseller lists'],
+    "house card M000000 lines dropped": ['Tarjeta de la casa M000000 (2024): descartada, no se sabe de quién es el gusto', 'House card M000000 (2024): dropped, no way to tell whose taste it is'],
+    "returned sales removed from taste profile": ['Devoluciones: fuera del perfil de gustos, pero nunca se vuelven a recomendar', 'Returns: out of the taste profile, but never recommended again'],
+    "gift receipt lines kept out of taste profile": ['Con ticket de regalo: fuera del perfil', 'Gift receipts: out of the profile'],
+    "likely unflagged gifts down-weighted to 0.25": ['Regalos probables sin ticket (15 nov–31 dic, un género que el socio nunca compra): peso 0,25', 'Likely gifts without a receipt (15 Nov–31 Dec, a genre the member never buys): weight 0.25']};
+  h += `<div class="fig"><table class="t"><tr><th>${S('Arreglo', 'Fix')}</th><th style="text-align:right">${S('Filas', 'Rows')}</th></tr>${D.cleaning.map(r => `<tr><td>${(cl[r.step] || [r.step, r.step])[LF.lang === 'es' ? 0 : 1]}</td><td class="r">${LF.fmt(r.rows)}</td></tr>`).join('')}</table>
+    <div class="cap">${S('3.491 ISBN → 2.243 libros. Un regalo o una devolución cuentan como "lo tiene" (no se recomienda) pero no como "lo leyó".', '3,491 ISBNs → 2,243 books. A gift or a return counts as "owned" (not recommended) but not as "read".')}</div></div>`;
+  // 3 habits
+  h += h2('habits', 2);
+  h += `<div class="two"><div class="fig"><div class="lbl">${S('Socios por cantidad de libros comprados', 'Members by number of books bought')}</div><div id="cBooks"></div></div><div class="fig"><div class="lbl">${S('Compras de socios por género', 'Member purchases by genre')}</div><div id="cGenre"></div></div></div>`;
+  h += `<ul>
+    <li>${S('<b>Fieles a pocos géneros:</b> el socio típico lee 62% en un solo género; 2 o 3 géneros cubren el 80% para la mayoría.', '<b>Loyal to few genres:</b> the typical member reads 62% in one genre; 2 or 3 genres cover 80% for most.')}</li>
+    <li>${S('<b>Las sagas son la mitad de todo:</b> 49% de las compras son libros de una saga y 59% de quienes compran el libro 1 después compran el 2.', '<b>Series are half of everything:</b> 49% of purchases are series books, and 59% of people who buy book 1 later buy book 2.')}</li>
+    <li>${S('<b>Ray tenía razón a medias:</b> 39% de las compras son de un autor ya comprado, pero fuera de las sagas baja a 24%.', '<b>Ray was half right:</b> 39% of purchases are by an author already bought, but outside series it drops to 24%.')}</li>
+    <li>${S('<b>El formulario nuevo sirve:</b> 71% de los libros de los socios nuevos están en un género que marcaron como favorito.', '<b>The new signup form works:</b> 71% of new members’ books are in a genre they ticked as a favourite.')}</li></ul>`;
+  h += `<div class="fig"><div class="lbl">${S('Compras de socios por mes (sin regalos)', 'Member purchases per month (no gifts)')}</div><div id="cMonth"></div><div class="cap">${S('Diciembre sube aun sin regalos: la gente también se compra libros para las fiestas.', 'December rises even without gifts: people buy themselves books for the holidays too.')}</div></div>`;
+  // 4 test
+  h += h2('test', 3);
+  h += P(S('Un recomendador no se prueba mirando si "las recomendaciones parecen buenas". Se prueba como se va a usar: <b>hacer de cuenta que es una fecha pasada</b>, recomendar con lo que se sabía ese día y mirar qué compró la gente después.', 'A recommender isn’t tested by checking whether "the picks look good". It’s tested the way it will be used: <b>pretend it’s an earlier date</b>, recommend with what was known that day, and check what people bought next.'));
+  h += `<div class="fig"><div id="cTimeline"></div><div class="cap">${S('Los ajustes (peso de cada señal, penalización de EASE, cuánto pesan las compras viejas) se eligieron en la ventana de ajuste. La ventana final se usó una sola vez.', 'Settings (weight of each signal, EASE penalty, how fast old purchases fade) were chosen on the tuning window. The final window was used once.')}</div></div>`;
+  h += P(S('La métrica principal es fácil de explicar: <b>de cada 100 socios que compraron algo para sí, ¿a cuántos les habíamos recomendado al menos uno de esos libros?</b> (hit@6). También miré recall, NDCG (premia acertar en los primeros lugares) y cobertura: cuántos libros distintos aparecen en todas las listas, porque a una librería independiente le importa que se mueva todo el estante, no seis títulos.',
+    'The main metric is easy to explain: <b>out of 100 members who bought something for themselves, for how many had we recommended at least one of those books?</b> (hit@6). I also tracked recall, NDCG (rewards hits near the top) and coverage: how many different books appear across all lists, because an independent bookshop wants the whole shelf to move, not six titles.'));
+  // 5 models
+  h += h2('models', 4);
+  h += `<div class="fig"><div class="lbl">${S('Socios de cada 100 con un acierto · 1 nov – 20 dic 2026 · 3.400 socios', 'Members in 100 with a hit · 1 Nov – 20 Dec 2026 · 3,400 members')}</div><div id="cScore"></div></div>`;
+  h += `<table class="t"><tr><th>${S('Enfoque', 'Approach')}</th><th>${S('Idea', 'Idea')}</th></tr>
+    <tr><td>Staff picks</td><td>${S('el email actual: los mismos 6 para todos', 'today’s email: the same 6 for everyone')}</td></tr>
+    <tr><td>${S('Más vendidos', 'Bestsellers')}</td><td>${S('lo más vendido de los últimos 90 días, menos lo que ya tenés', 'most sold in the last 90 days, minus what you own')}</td></tr>
+    <tr><td>${S('Regla de Ray', 'Ray’s rule')}</td><td>${S('más libros de autores que compraste, los más populares primero', 'more books by authors you bought, most popular first')}</td></tr>
+    <tr><td>${S('Perfil de géneros', 'Genre profile')}</td><td>${S('tu mezcla de géneros y subgéneros × popularidad', 'your genre and sub-genre mix × popularity')}</td></tr>
+    <tr><td>Item-kNN</td><td>${S('"quienes compraron tus libros también compraron…" (similitud coseno)', '"people who bought your books also bought…" (cosine similarity)')}</td></tr>
+    <tr><td>EASE</td><td>${S('un modelo lineal libro→libro que se resuelve con una fórmula cerrada (Steck, 2019): aprende qué libros predicen a cuáles, con una penalización contra el ruido', 'a linear book→book model solved in closed form (Steck, 2019): it learns which books predict which, with a penalty against noise')}</td></tr>
+    <tr><td><b>${S('Híbrido', 'Hybrid')}</b></td><td>${S('EASE + <b>el próximo libro de cada saga que estás leyendo</b> + autores que te gustan + un poco de popularidad y novedad', 'EASE + <b>the next book of each series you’re reading</b> + authors you like + a little popularity and newness')}</td></tr></table>`;
+  h += `<div class="fig"><div class="lbl">${S('Aciertos por cada 100, según libros comprados antes', 'Hits per 100, by books bought before')}</div><table class="heat" id="cSeg"></table><div class="cap">${S('El híbrido gana en todos los grupos, incluso con 1-2 libros. La regla de Ray se estanca en lectores intensos: ya leyeron a sus autores.', 'The hybrid wins in every group, even at 1-2 books. Ray’s rule stalls for heavy readers: they’ve already read their authors.')}</div></div>`;
+  h += `<div class="callout">${S('Los ajustes del híbrido salen de una grilla de 108 combinaciones en septiembre-octubre. La cima es plana (muchas combinaciones a menos de 0,005 de NDCG): lo que importa no es el peso exacto sino tener EASE <b>y</b> la señal de saga.', 'The hybrid’s settings come from a 108-combination grid on September–October. The top is flat (many settings within 0.005 NDCG): what matters isn’t the exact weight but having EASE <b>and</b> the series signal.')}</div>`;
+  // 6 cold
+  h += h2('cold', 5);
+  h += P(S('Un socio sin compras no le da nada a EASE. Probé cinco listas en 436 socios cuya primera compra cayó en una ventana de prueba (juntando tres ventanas de dos meses).', 'A member with no purchases gives EASE nothing. I tested five lists on 436 members whose first purchase fell in a test window (pooling three two-month windows).'));
+  h += `<div class="fig"><div id="cCold"></div><div class="cap">${S('Barras: socios con géneros marcados en el formulario. Sin información, todas las listas rondan 4 de cada 100.', 'Bars: members who ticked genres on the form. Without information every list sits around 4 in 100.')}</div></div>`;
+  h += P(S('Decisión: con géneros marcados, los más vendidos de esos géneros (solo primeros libros de saga); sin nada, los más vendidos que empiezan saga; desde la primera compra, el híbrido. Y una mejora barata: hacer más visible la pregunta de géneros al anotarse y en la caja.', 'Decision: with ticked genres, the bestsellers in those genres (series starters only); with nothing, bestselling series starters; from the first purchase on, the hybrid. And a cheap win: make the genre question more visible at signup and at the till.'));
+  // 7 january
+  h += h2('january', 6);
+  const rm = J.reason_mix, tot = Object.values(rm).reduce((a, b) => a + b, 0);
+  h += P(S(`Entrené con todo hasta el 20 de diciembre y elegí seis libros para los <b>${LF.fmt(J.audience)}</b> socios que deben recibirlo (suscritos y con compras en los últimos 12 meses, o nuevos en los últimos 3). Aparecen ${LF.fmt(J.distinct_books)} libros distintos y ${LF.fmt(J.jan_releases)} recomendaciones son lanzamientos de enero, casi todos el próximo libro de una saga que el socio está leyendo.`,
+    `I trained on everything up to 20 December and picked six books for the <b>${LF.fmt(J.audience)}</b> members who should get it (opted in and bought in the last 12 months, or new in the last 3). ${LF.fmt(J.distinct_books)} different books appear and ${LF.fmt(J.jan_releases)} picks are January releases, mostly the next book of a series the member is reading.`));
+  h += `<div class="two"><div class="fig"><div class="lbl">${S('Motivo impreso en cada recomendación', 'Reason printed on each pick')}</div><div id="cReason"></div></div><div id="mailEx"></div></div>`;
+  h += `<div class="fig"><table class="t"><tr><th>${S('Regla de Odette', 'Odette’s rule')}</th><th style="text-align:right">${S('Mi lista', 'My list')}</th><th style="text-align:right">Staff picks</th></tr>
+    <tr><td>${S('Nunca un libro que ya tiene, en cualquier formato', 'Never a book they own, in any format')}</td><td class="r">0</td><td class="r">${S('206 socios', '206 members')}</td></tr>
+    <tr><td>${S('Nada agotado', 'Nothing out of print')}</td><td class="r">0</td><td class="r">0</td></tr>
+    <tr><td>${S('Máximo 2 libros del mismo autor', 'At most 2 books by one author')}</td><td class="r">0</td><td class="r">0</td></tr>
+    <tr><td>${S('No el libro 3 de una saga a quien no leyó el 2', 'No book 3 of a series to someone who hasn’t read book 2')}</td><td class="r">0</td><td class="r">${S('4.733 socios', '4,733 members')}</td></tr></table></div>`;
+  // 8 value
+  h += h2('value', 7);
+  h += P(S('La prueba justa mide compras <i>orgánicas</i>. Para el valor del email usé el log del newsletter como un experimento natural: durante seis meses todos recibieron los mismos libros, y a algunos socios un libro les calzaba perfecto. Cuando un staff pick estaba en el top 6 del modelo para ese socio, el 2% de esos envíos terminó en compra desde el email; cuando no le calzaba, ~0,1%.',
+    'The fair test measures <i>organic</i> purchases. For the email’s value I used the newsletter log as a natural experiment: for six months everyone got the same books, and some books happened to be a perfect fit for some members. When a staff pick was in the model’s top 6 for that member, 2% of those sends turned into a purchase from the email; for a poor fit, ~0.1%.'));
+  h += `<div class="fig"><div id="cCurve"></div><div class="cap">${S('Líneas: intervalo de 90% (Wilson).', 'Lines: 90% interval (Wilson).')}</div></div>`;
+  const vv = v.value;
+  h += `<div class="fig"><table class="t"><tr><th></th><th style="text-align:right">${S('Libros extra / mes', 'Extra books / month')}</th><th style="text-align:right">${S('Ingresos extra / mes', 'Extra revenue / month')}</th><th style="text-align:right">${S('Ganancia extra / mes', 'Extra profit / month')}</th><th style="text-align:right">${S('Por año', 'Per year')}</th></tr>
+    ${['low', 'central', 'high'].map(k => `<tr><td>${{low: S('Bajo', 'Low'), central: 'Central', high: S('Alto', 'High')}[k]}</td><td class="r">+${LF.fmt(vv['extra books / month'][k])}</td><td class="r">+${LF.money(vv['extra revenue / month ($)'][k])}</td><td class="r">+${LF.money(vv['extra profit / month ($)'][k])}</td><td class="r">+${LF.money(vv['extra profit / year ($)'][k])}</td></tr>`).join('')}</table>
+    <div class="cap">${S(`Unos ${LF.fmt(v.personal[1])} libros por mes desde el email contra ~${LF.fmt(v.staff[1])} con los staff picks de enero. Precio pagado promedio US$${LF.fmt(v.avg_paid, 2)}, margen 40%. El caso bajo además supone que la mitad se habría vendido igual en la tienda.`, `About ${LF.fmt(v.personal[1])} books a month from the email vs ~${LF.fmt(v.staff[1])} with January’s staff picks. Average price paid $${LF.fmt(v.avg_paid, 2)}, margin 40%. The low case also assumes half would have sold in the shop anyway.`)}</div></div>`;
+  // 9 review
+  h += h2('review', 8);
+  h += P(S('Como los datos son sintéticos, la "verdad" existe: con qué probabilidad cada socio compraría cada libro en enero. La primera revisión encontró un error mío: recomendaba el libro 3 de una saga a quien había comprado el libro 2 <b>como regalo</b>. Lo corregí (un regalo cuenta como "lo tiene" pero no como "lo leyó") y la lista final quedó en <b>12,5 veces</b> las compras esperadas de los staff picks y en el <b>86% de lo mejor posible</b> (la lista que elegiría alguien que conoce el gusto real de cada socio). La verdad también cae dentro de mi rango de valor, en su parte alta.',
+    'Because the data is synthetic, the "truth" exists: how likely each member was to buy each book in January. The first review found a mistake of mine: I recommended book 3 of a series to people who had bought book 2 <b>as a gift</b>. I fixed it (a gift counts as "owned" but not as "read"), and the final list reached <b>12.5 times</b> the expected purchases of the staff picks and <b>86% of the best possible</b> (the list someone who knew every member’s real taste would choose). The truth also falls inside my value range, near its top.'));
+  h += P(S('Lo que los datos no permiten arreglar: en 2024 algunas compras de socios se cargaron en la tarjeta de la casa, así que unos cientos de recomendaciones pueden ser libros que esa persona ya compró en 2024; y algunos regalos sin ticket parecen compras normales.', 'What the data can’t fix: in 2024 some members’ purchases went on the house card, so a few hundred picks may be books that person already bought in 2024; and some gifts without a receipt look like normal purchases.'));
+  // 10 next
+  h += h2('next', 9);
+  h += `<ol><li>${S('Mandar el email personalizado al 90% de los socios y los staff picks a un 10% al azar durante dos meses: convierte mi estimación en un número medido.', 'Send the personalised email to 90% of members and the staff picks to a random 10% for two months: it turns my estimate into a measured number.')}</li>
+    <li>${S('Regenerar la lista cada mes (los notebooks corren en minutos).', 'Regenerate the list monthly (the notebooks run in minutes).')}</li>
+    <li>${S('Preguntar los géneros favoritos en la caja.', 'Ask for favourite genres at the till.')}</li>
+    <li>${S('Usar los pares "lo compran los mismos lectores" para las mesas de las tiendas.', 'Use the "bought by the same readers" pairs for shop tables.')}</li></ol>`;
+  h += `<a class="cta" href="desk.html${LF.lang === 'en' ? '?lang=en' : ''}">${S('Abrir la demo interactiva →', 'Open the interactive demo →')}</a>`;
+  document.getElementById('body').innerHTML = h;
+  charts();
+}
+function charts() {
+  const hb = D.habits.books_per_member;
+  LF.hbars(cBooks, Object.entries(hb).map(([k, v]) => ({label: k + ' ' + S('libros', 'books'), value: v, color: '#e39a2d', tip: `<b>${k} ${S('libros', 'books')}</b><br>${LF.fmt(v)} ${S('socios', 'members')}`})), {w: 420, labelW: 90, rowH: 24});
+  const gm = Object.entries(D.habits.genre_mix).slice(0, 10);
+  const gt = Object.values(D.habits.genre_mix).reduce((a, b) => a + b, 0);
+  LF.hbars(cGenre, gm.map(([k, v]) => ({label: LF.genre(k), value: v / gt * 100, color: LF.GENRE_COL[k], tip: `<b>${LF.genre(k)}</b><br>${LF.fmt(v)} ${S('compras', 'purchases')} (${LF.fmt(v / gt * 100, 1)}%)`})), {w: 420, labelW: 160, rowH: 22, unit: '%', dec: 1});
+  // monthly line
+  const mo = Object.entries(D.habits.monthly); cMonth.innerHTML = '';
+  const W = 840, H = 200, L = 40, Bt = 26, mx = Math.max(...mo.map(x => x[1])) * 1.1;
+  const s = LF.svg('svg', {viewBox: `0 0 ${W} ${H}`, width: '100%'}, cMonth);
+  const X = i => L + i * (W - L - 10) / (mo.length - 1), Y = v => H - Bt - (H - Bt - 10) * v / mx;
+  for (let g = 0; g <= mx; g += 1000) { LF.svg('line', {x1: L, x2: W - 6, y1: Y(g), y2: Y(g), stroke: '#ece2d0'}, s); LF.svg('text', {x: L - 6, y: Y(g) + 4, 'text-anchor': 'end', 'font-size': 10, 'font-family': 'IBM Plex Mono', fill: '#8d8276'}, s).textContent = LF.fmt(g / 1000) + 'k'; }
+  LF.svg('path', {d: mo.map((x, i) => (i ? 'L' : 'M') + X(i) + ' ' + Y(x[1])).join(''), fill: 'none', stroke: '#e39a2d', 'stroke-width': 2.5}, s);
+  mo.forEach((x, i) => { if (x[0].endsWith('-01')) LF.svg('text', {x: X(i), y: H - 8, 'font-size': 10.5, fill: '#5b5148', 'text-anchor': 'middle'}, s).textContent = x[0].slice(0, 4);
+    const c = LF.svg('circle', {cx: X(i), cy: Y(x[1]), r: 6, fill: 'transparent'}, s); LF.hover(c, `<b>${x[0]}</b><br>${LF.fmt(x[1])} ${S('compras de socios', 'member purchases')}`);
+    LF.svg('circle', {cx: X(i), cy: Y(x[1]), r: 2.3, fill: '#e39a2d', 'pointer-events': 'none'}, s); });
+  // timeline
+  cTimeline.innerHTML = '';
+  const tl = LF.svg('svg', {viewBox: '0 0 940 120', width: '100%'}, cTimeline);
+  const months = ['2024', '2025', '2026-01', '', '', '', '', '', '', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'];
+  const xx = d => 20 + (d - 0) * 800 / 36; // months since Jan 2024
+  const band = (a, b, y, fill, label, outside) => { LF.svg('rect', {x: xx(a), y, width: xx(b) - xx(a), height: 22, rx: 4, fill}, tl);
+    const tx = outside ? LF.svg('text', {x: xx(b) + 6, y: y + 15, 'font-size': 11.5, fill, 'font-weight': 700}, tl) : LF.svg('text', {x: xx(a) + 6, y: y + 15, 'font-size': 11.5, fill: '#fff', 'font-weight': 600}, tl);
+    tx.textContent = label; };
+  band(0, 32, 14, '#5b5148', S('ajuste: se sabe hasta 31 ago', 'tuning: known up to 31 Aug'));
+  band(0, 34, 52, '#27403d', S('prueba final: se sabe hasta 31 oct', 'final test: known up to 31 Oct'));
+  band(32, 34, 14, '#e39a2d', S('se mira sep-oct', 'check Sep–Oct'), true);
+  band(34, 35.65, 52, '#2f7d5b', S('se mira nov-dic', 'check Nov–Dec'), true);
+  [[0, 'ene 2024', 'Jan 2024'], [12, 'ene 2025', 'Jan 2025'], [24, 'ene 2026', 'Jan 2026'], [35.65, '20 dic', '20 Dec']].forEach(([d, es, en]) => { LF.svg('line', {x1: xx(d), x2: xx(d), y1: 82, y2: 90, stroke: '#8d8276'}, tl); LF.svg('text', {x: xx(d), y: 104, 'font-size': 11, fill: '#5b5148', 'text-anchor': 'middle'}, tl).textContent = S(es, en); });
+  // scoreboard
+  const nm = {"Staff picks (as sent)": ['Staff picks', 'Staff picks'], "Bestsellers": ['Más vendidos', 'Bestsellers'], "Ray's rule (same authors)": ['Regla de Ray', "Ray's rule"], "Genre profile": ['Perfil de géneros', 'Genre profile'], "Item-kNN": ['Item-kNN', 'Item-kNN'], "EASE": ['EASE', 'EASE'], "Hybrid": ['Híbrido', 'Hybrid']};
+  const N = k => (nm[k] || [k, k])[LF.lang === 'es' ? 0 : 1];
+  LF.hbars(cScore, Object.entries(D.scoreboard).map(([k, v]) => ({label: N(k), value: v['hit@6'] * 100, bold: k === 'Hybrid', color: k === 'Hybrid' ? '#e39a2d' : k.startsWith('Staff') ? '#b4483c' : '#a39a8e',
+    tip: `<b>${N(k)}</b><br>hit@6 ${LF.fmt(v['hit@6'] * 100, 1)}% · recall ${LF.fmt(v['recall@6'] * 100, 1)}% · NDCG ${LF.fmt(v['ndcg@6'], 3)}<br>${LF.fmt(v.coverage)} ${S('libros distintos', 'different books')}`})).sort((a, b) => b.value - a.value), {w: 840, labelW: 150, max: 52, dec: 1});
+  const segs = ['1-2', '3-4', '5-9', '10-19', '20+'];
+  let t = `<tr><th></th>${segs.map(x => `<th>${x}</th>`).join('')}</tr>`;
+  ['Hybrid', 'EASE', "Ray's rule (same authors)", 'Bestsellers', 'Staff picks (as sent)'].forEach(k => { t += `<tr><td class="n">${N(k)}</td>${segs.map(x => { const v = D.segments[k][x] * 100, a = Math.min(1, v / 55); return `<td style="background:rgba(227,154,45,${.08 + a * .85})">${LF.fmt(v)}</td>`; }).join('')}</tr>`; });
+  cSeg.innerHTML = t;
+  const cn = {"Bestsellers (everyone)": ['Más vendidos', 'Bestsellers'], "Bestsellers, series start only": ['Más vendidos, primeros de saga', 'Bestsellers, series starters'], "What new members buy first": ['Lo que compran primero los nuevos', 'What new members buy first'], "Home-shop bestsellers": ['Más vendidos de su tienda', 'Home-shop bestsellers'], "Favourite genres (if ticked)": ['Sus géneros favoritos', 'Their favourite genres']};
+  LF.hbars(cCold, Object.entries(D.cold).map(([k, v]) => ({label: (cn[k] || [k, k])[LF.lang === 'es' ? 0 : 1], value: v['hit@6 (ticked genres)'] * 100, bold: k.startsWith('Fav'), color: k.startsWith('Fav') ? '#2f7d5b' : '#a39a8e', tip: `${S('Todos los nuevos', 'All new members')}: ${LF.fmt(v['hit@6 (all new)'] * 100, 1)} / 100`})), {w: 840, labelW: 240, max: 18, dec: 1, rowH: 26});
+  const rn = {series: ['Sigue la saga…', 'Next in the series…'], author: ['Más de este autor…', 'More from this author…'], because: ['Porque leíste…', 'Because you read…'], genre: ['Género favorito (nuevos)', 'Favourite genre (new)'], pop: ['Favorito de la temporada (nuevos)', 'Season favourite (new)']};
+  const rt = Object.values(D.january.reason_mix).reduce((a, b) => a + b, 0);
+  LF.hbars(cReason, Object.entries(D.january.reason_mix).filter(([k, v]) => v / rt > 0.01).map(([k, v]) => ({label: rn[k][LF.lang === 'es' ? 0 : 1], value: v / rt * 100, color: {series: '#e39a2d', author: '#7a5c8e', because: '#3a8f84'}[k] || '#a39a8e', tip: `${LF.fmt(v)} ${S('recomendaciones', 'picks')}`})), {w: 420, labelW: 170, unit: '%', dec: 0, rowH: 26});
+  // example email: a member in the January audience with a mix of reasons
+  const m = D.members.find(x => x.in_jan && new Set(x.jan.map(y => y[1])).size >= 3) || D.members[0];
+  const B = i => D.books[i];
+  const rs = (k, ref, j) => { const b = B(j), r = ref >= 0 ? B(ref)[0] : ''; return {series: S(`Sigue la saga ${b[3]}${r ? ', después de ' + r : ''}`, `Next in the ${b[3]} series${r ? ', after ' + r : ''}`), author: S(`Más de ${b[1]}${r ? ', que escribió ' + r : ''}`, `More from ${b[1]}${r ? ', who wrote ' + r : ''}`), because: S(`Porque leíste ${r}`, `Because you read ${r}`)}[k] || ''; };
+  mailEx.innerHTML = `<div class="mail"><div class="h">${S('Elegidos para vos · enero 2027', 'Picked for You · January 2027')} <small style="font:500 11px var(--mono);opacity:.7">${m.id}</small></div><ol>${m.jan.map(([j, k, ref]) => `<li><b>${B(j)[0]}</b> · ${B(j)[1]}<small>${rs(k, ref, j)}</small></li>`).join('')}</ol></div>`;
+  // curve
+  const c = D.value.curve; cCurve.innerHTML = '';
+  const W2 = 840, H2 = 220, L2 = 46, B2 = 34, m2 = Math.max(...c.map(r => r.high)) * 110;
+  const s2 = LF.svg('svg', {viewBox: `0 0 ${W2} ${H2}`, width: '100%'}, cCurve), bw = (W2 - L2) / c.length;
+  const Y2 = v => H2 - B2 - (H2 - B2 - 8) * v / m2;
+  for (let g = 0; g <= m2; g += 0.5) { LF.svg('line', {x1: L2, x2: W2, y1: Y2(g), y2: Y2(g), stroke: '#ece2d0'}, s2); LF.svg('text', {x: L2 - 6, y: Y2(g) + 4, 'text-anchor': 'end', 'font-size': 10, 'font-family': 'IBM Plex Mono', fill: '#8d8276'}, s2).textContent = LF.fmt(g, 1) + '%'; }
+  c.forEach((r, i) => { const x = L2 + i * bw + 14, v = r['buy rate per pick'] * 100, g = LF.svg('g', {}, s2);
+    LF.svg('rect', {x, y: Y2(v), width: bw - 28, height: H2 - B2 - Y2(v), rx: 4, fill: i ? '#cbbfae' : '#e39a2d'}, g);
+    LF.svg('line', {x1: x + (bw - 28) / 2, x2: x + (bw - 28) / 2, y1: Y2(r.low * 100), y2: Y2(r.high * 100), stroke: '#2a2420'}, g);
+    LF.svg('text', {x: x + (bw - 28) / 2, y: H2 - 12, 'text-anchor': 'middle', 'font-size': 11.5, fill: '#2a2420'}, g).textContent = S('top ', 'rank ') + r.fit.replace(' / owned', '');
+    LF.hover(g, `<b>${r.fit}</b><br>${LF.fmt(r.pick_sends)} ${S('envíos', 'sends')} · ${r.buys} ${S('compras', 'purchases')}<br>${LF.fmt(v, 2)}%`); });
+}
+function render() {
+  document.documentElement.lang = LF.lang;
+  langSeg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.l === LF.lang));
+  document.querySelector('[data-t=foot]').textContent = S('Escenario con datos sintéticos · Lanternfield Books, sus personas y sus datos son ficticios.', 'Scenario with synthetic data · Lanternfield Books, its people and its data are fictional.');
+  hero(); body();
+}
+langSeg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; LF.setLang(b.dataset.l); render(); });
+fetch('lf_data.json').then(r => r.json()).then(d => { D = d; render(); });
+</script>
+</body>
+</html>

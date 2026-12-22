@@ -66,6 +66,12 @@ export const themes: Record<string, { accent: string; paper: string; short: L; f
     field: { es: 'Depósitos (self storage)', en: 'Self storage' },
     method: { es: 'Experimentos + elasticidad', en: 'Experiments + elasticity' },
   },
+  'recomendaciones-libros': {
+    short: { es: 'Librería', en: 'Bookshop' },
+    accent: '#b5651d', paper: '#fbf6ec',
+    field: { es: 'Librerías / retail', en: 'Bookshops / retail' },
+    method: { es: 'Sistemas de recomendación', en: 'Recommender systems' },
+  },
 };
 export const fallbackTheme = {
   accent: '#4fd1c5', paper: '#ffffff', short: { es: 'Proyecto', en: 'Project' },
@@ -94,6 +100,16 @@ export const heroMetrics: {
     detail: {
       es: 'El mismo esfuerzo de recepción llega a casi el doble de turnos que se iban a perder.',
       en: 'The same front-desk effort reaches almost twice as many appointments at risk.',
+    },
+  },
+  {
+    page: 'recomendaciones-libros', before: 4.2, after: 45.8,
+    label: { es: 'Socios (de 100) que compran un libro recomendado', en: 'Members (of 100) who buy a recommended book' },
+    beforeLabel: { es: 'Staff picks para todos: 4', en: 'Same staff picks for all: 4' },
+    afterLabel: { es: 'Recomendador híbrido: 46', en: 'Hybrid recommender: 46' },
+    detail: {
+      es: 'Prueba justa en nov-dic 2026 con 3.400 socios; la lista de enero ya está lista.',
+      en: 'Fair test on Nov–Dec 2026 with 3,400 members; the January list is ready.',
     },
   },
   {

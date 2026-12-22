@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lanternfield Books · Picked for You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lf.css">
+<style>
+  .view{display:none;padding:14px 18px}
+  .view.on{display:block}
+  /* ---------- desk */
+  .desk{display:grid;grid-template-columns:236px minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start}
+  .roster{padding:10px;display:flex;flex-direction:column;gap:8px;max-height:760px}
+  .roster input{width:100%;padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:var(--paper);font:13px var(--sans)}
+  .chips{display:flex;flex-wrap:wrap;gap:4px}
+  .chips button{border:1px solid var(--line);background:var(--paper);border-radius:20px;padding:2px 9px;font-size:12px;color:var(--ink-2)}
+  .chips button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .mlist{overflow:auto;flex:1;min-height:200px;max-height:600px;border-top:1px solid var(--line)}
+  .mrow{display:grid;grid-template-columns:1fr auto;gap:2px 6px;padding:6px 6px;border-bottom:1px dashed var(--line);cursor:pointer;font-size:12.5px}
+  .mrow:hover{background:var(--paper-2)}
+  .mrow.on{background:#fbe9c9}
+  .mrow .id{font:500 12px var(--mono)}
+  .mrow .g{grid-column:1/3;display:flex;gap:2px;height:6px}
+  .mrow .g i{flex:1;border-radius:2px}
+  .mrow .h{font:500 11px var(--mono);color:var(--hit)}
+  .shelfp{padding:12px 14px}
+  .who{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .who h2{font:600 22px/1.1 var(--serif);margin:0}
+  .who span{font-size:12.5px;color:var(--ink-2)}
+  .shelf{display:flex;align-items:flex-end;gap:3px;height:150px;padding:8px 6px 0;margin:10px 0 2px;border-bottom:7px solid #8a6a49;background:linear-gradient(#fffdf8,#f6eddc)}
+  .spine{width:28px;border-radius:3px 3px 0 0;position:relative;color:#fff;font:600 10.5px var(--sans);writing-mode:vertical-rl;transform:rotate(180deg);
+    padding:6px 3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;box-shadow:inset -3px 0 0 rgba(0,0,0,.18);cursor:default}
+  .spine.gift{opacity:.45}
+  .spine.new{outline:2px solid var(--hit);outline-offset:1px}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--ink-2);margin-top:8px}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+  .bought{margin-top:12px}
+  .bought .lbl{margin-bottom:6px}
+  .blist{display:flex;flex-direction:column;gap:4px}
+  .bitem{display:flex;gap:8px;align-items:center;font-size:12.5px}
+  .bitem i{width:9px;height:9px;border-radius:2px;flex:none}
+  .bitem .ok{margin-left:auto;font:500 11px var(--mono);color:var(--hit)}
+  .email{padding:0;overflow:hidden}
+  .ehead{background:var(--night);color:#f4ecdc;padding:12px 16px;display:flex;align-items:center;gap:10px}
+  .ehead h3{font:600 18px/1.1 var(--serif);margin:0}
+  .ehead small{font:500 10.5px var(--mono);letter-spacing:.07em;text-transform:uppercase;opacity:.75}
+  .lists{display:flex;gap:4px;flex-wrap:wrap;padding:10px 14px 0}
+  .lists button{border:1px solid var(--line);background:var(--paper);border-radius:7px;padding:4px 9px;font-size:12px;color:var(--ink-2);display:flex;gap:6px;align-items:center}
+  .lists button b{font:500 11px var(--mono);color:var(--hit)}
+  .lists button.on{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+  .lists button.on b{color:var(--amber-2)}
+  .books{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:12px 14px 14px}
+  .book{display:flex;flex-direction:column;gap:6px;position:relative}
+  .cover{aspect-ratio:3/4;border-radius:4px 7px 7px 4px;padding:10px 9px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;
+    box-shadow:inset 6px 0 0 rgba(0,0,0,.18),0 2px 6px rgba(60,40,20,.18);position:relative;overflow:hidden}
+  .cover::after{content:"";position:absolute;inset:auto -20% -30% auto;width:90%;height:60%;border-radius:50%;background:rgba(255,255,255,.12)}
+  .cover .t{font:600 15px/1.12 var(--serif);text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .cover .a{font:500 10.5px var(--sans);letter-spacing:.04em;text-transform:uppercase;opacity:.92}
+  .cover .ser{font:500 9.5px var(--mono);opacity:.85}
+  .why{font-size:12px;color:var(--ink-2);line-height:1.3}
+  .why b{color:var(--ink);font-weight:600}
+  .stamp{position:absolute;top:-6px;right:-6px;background:var(--hit);color:#fff;font:600 10.5px var(--mono);padding:3px 7px;border-radius:12px;transform:rotate(6deg);box-shadow:0 2px 5px rgba(0,0,0,.2);z-index:2}
+  .pre{position:absolute;top:-6px;left:-4px;background:var(--amber);color:#1d1408;font:600 10px var(--mono);padding:2px 6px;border-radius:10px;z-index:2}
+  .escore{padding:0 14px 12px;font-size:12.5px;color:var(--ink-2)}
+  /* ---------- scoreboard */
+  .grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+  .card{padding:14px 16px}
+  .card h3{font:600 17px/1.2 var(--serif);margin:0 0 4px}
+  .card p{margin:0 0 8px;color:var(--ink-2);font-size:13px}
+  .heat{width:100%;border-collapse:separate;border-spacing:3px;font-size:12.5px}
+  .heat th{font:500 10.5px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:500}
+  .heat td{text-align:center;padding:7px 4px;border-radius:5px;font-family:var(--mono)}
+  .heat td.n{text-align:right;font-family:var(--sans);padding-right:8px}
+  /* ---------- worth */
+  .calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  .sl{display:grid;grid-template-columns:1fr 92px;gap:2px 10px;align-items:center;margin:10px 0}
+  .sl label{font-size:13px}
+  .sl output{font:500 13px var(--mono);text-align:right}
+  .sl input{grid-column:1/3;width:100%;accent-color:var(--amber)}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+  .kpi{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .kpi .v{font:600 24px/1.1 var(--serif)}
+  .kpi .v.big{color:var(--hit)}
+  .kpi .s{font-size:11.5px;color:var(--muted)}
+  .pairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .pair{padding:12px;display:flex;flex-direction:column;gap:8px}
+  .pair .two{display:grid;grid-template-columns:96px 22px 96px;justify-content:center;align-items:center;gap:6px}
+  .pair .mini{aspect-ratio:2/3;border-radius:3px 5px 5px 3px;padding:7px;color:#fff;font:600 12px/1.1 var(--serif);display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 4px 0 0 rgba(0,0,0,.18)}
+  .pair .mini small{font:500 9px var(--sans);text-transform:uppercase;letter-spacing:.04em;opacity:.9}
+  .pair .plus{text-align:center;font:600 18px var(--serif);color:var(--muted)}
+  .pair .meta{font-size:12px;color:var(--ink-2)}
+  .pair .meta b{font-family:var(--mono);color:var(--ink)}
+  @media (max-width:1100px){
+    .desk{grid-template-columns:190px minmax(0,1fr)}
+    .roster{grid-row:span 2;max-height:none}
+    .mlist{max-height:440px}
+    .brand small{display:none}.tabs button{padding:6px 9px}
+    .stamp{font-size:9px;padding:2px 5px}
+    .books{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+    .cover{padding:7px 6px}.cover .t{font-size:12px}.cover .a{font-size:8.5px}.cover .ser{font-size:8px}
+    .why{font-size:11px}
+    .shelf{height:120px}
+    .grid2,.calc{grid-template-columns:1fr}.pairs{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:700px){.desk{grid-template-columns:1fr}.roster{grid-row:auto}.email{grid-column:auto}.books{grid-template-columns:repeat(3,1fr)}.pairs{grid-template-columns:1fr}.mlist{max-height:220px}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="brand"><div class="lamp"></div><div><h1>Lanternfield Books</h1><small data-i18n="sub"></small></div></div>
+  <div class="tabs" id="tabs">
+    <button data-v="desk" class="on" data-i18n="tDesk"></button>
+    <button data-v="score" data-i18n="tScore"></button>
+    <button data-v="worth" data-i18n="tWorth"></button>
+    <button data-v="tables" data-i18n="tTables"></button>
+  </div>
+  <div class="sp"></div>
+  <div class="seg" id="langSeg"><button data-l="es">ES</button><button data-l="en">EN</button></div>
+</div>
+
+<section class="view on" id="v-desk">
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+    <div class="seg" id="modeSeg"><button data-m="back" class="on" data-i18n="mBack"></button><button data-m="jan" data-i18n="mJan"></button></div>
+    <span class="note" id="modeNote"></span>
+  </div>
+  <div class="desk">
+    <div class="panel roster">
+      <input id="q" type="search">
+      <div class="lbl" data-i18n="books"></div>
+      <div class="chips" id="segChips"></div>
+      <div class="chips" id="hitChips"></div>
+      <div class="mlist" id="mlist"></div>
+      <div class="note" id="rosterNote"></div>
+    </div>
+    <div class="panel shelfp" id="shelfPanel"></div>
+    <div class="panel email" id="emailPanel"></div>
+  </div>
+</section>
+
+<section class="view" id="v-score">
+  <div class="grid2">
+    <div class="panel card"><h3 data-i18n="sTitle"></h3><p data-i18n="sText"></p><div id="scoreChart"></div><p class="note" data-i18n="sNote"></p></div>
+    <div class="panel card"><h3 data-i18n="segTitle"></h3><p data-i18n="segText"></p><table class="heat" id="heat"></table>
+      <h3 style="margin-top:14px" data-i18n="coldTitle"></h3><p data-i18n="coldText"></p><div id="coldChart"></div></div>
+  </div>
+</section>
+
+<section class="view" id="v-worth">
+  <div class="calc">
+    <div class="panel card"><h3 data-i18n="wTitle"></h3><p data-i18n="wText"></p><div id="curve"></div><p class="note" data-i18n="wNote"></p></div>
+    <div class="panel card"><h3 data-i18n="cTitle"></h3><p data-i18n="cText"></p>
+      <div class="sl"><label data-i18n="slAud"></label><output id="oAud"></output><input type="range" id="aud" min="1000" max="8000" step="1"></div>
+      <div class="sl"><label data-i18n="slCan"></label><output id="oCan"></output><input type="range" id="can" min="0" max="70" step="5" value="0"></div>
+      <div class="sl"><label data-i18n="slPrice"></label><output id="oPrice"></output><input type="range" id="price" min="12" max="35" step="0.5"></div>
+      <div class="sl"><label data-i18n="slCase"></label><output id="oCase"></output><input type="range" id="case" min="0" max="2" step="1" value="1"></div>
+      <div class="kpis">
+        <div class="kpi"><div class="lbl" data-i18n="kBooks"></div><div class="v" id="kBooks"></div><div class="s" id="kBooksS"></div></div>
+        <div class="kpi"><div class="lbl" data-i18n="kRev"></div><div class="v" id="kRev"></div><div class="s" data-i18n="perMonth"></div></div>
+        <div class="kpi"><div class="lbl" data-i18n="kProfit"></div><div class="v big" id="kProfit"></div><div class="s" id="kYear"></div></div>
+      </div>
+      <p class="note" style="margin-top:10px" data-i18n="cNote"></p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-tables">
+  <div class="panel card" style="margin-bottom:14px"><h3 data-i18n="pTitle"></h3><p data-i18n="pText"></p></div>
+  <div class="pairs" id="pairs"></div>
+</section>
+<div class="foot" data-i18n="foot"></div>
+
+<script src="lf-kit.js"></script>
+<script>
+const TXT = {
+  sub: ['Recomendaciones personalizadas · newsletter', 'Personalised recommendations · newsletter'],
+  tDesk: ['El email de cada socio', 'Each member’s email'], tScore: ['Prueba justa', 'Fair test'], tWorth: ['¿Cuánto vale?', 'What is it worth?'], tTables: ['Mesas de la librería', 'Shop display tables'],
+  mBack: ['Prueba: 31 oct → nov-dic', 'Back-test: 31 Oct → Nov–Dec'], mJan: ['Email de enero 2027', 'January 2027 email'],
+  noteBack: ['Recomendado con lo que se sabía el 31 de octubre; el sello verde marca lo que el socio compró después (1 nov – 20 dic).', 'Recommended with what was known on 31 October; the green stamp marks what the member bought next (1 Nov – 20 Dec).'],
+  noteJan: ['La lista real para el newsletter de enero, entrenada con todo hasta el 20 de diciembre. Las etiquetas naranjas son lanzamientos de enero (preventa).', 'The real list for the January newsletter, trained on everything up to 20 December. Orange tags are January releases (preorders).'],
+  books: ['Libros comprados antes', 'Books bought before'], hitsOnly: ['Solo aciertos', 'Hits only'], all: ['Todos', 'All'], search: ['Buscar socio M1…', 'Search member M1…'],
+  roster: ['350 socios de la prueba, muestra estratificada con la tasa real de aciertos de cada grupo.', '350 test members, stratified sample keeping each group’s real hit rate.'],
+  member: ['Socio', 'Member'], since: ['socio desde', 'member since'], nbooks: ['libros para sí', 'books for themselves'],
+  shelf: ['Últimos libros comprados', 'Latest books bought'], giftNote: ['Más claros: probables regalos (pesan poco en el perfil).', 'Faded: likely gifts (count little in the profile).'],
+  boughtNext: ['Lo que compró del 1 nov al 20 dic', 'What they bought 1 Nov – 20 Dec'], recommended: ['estaba en su email', 'was in their email'],
+  noNext: ['No compró nada para sí en esas semanas.', 'Bought nothing for themselves in those weeks.'],
+  ehead: ['Elegidos para vos', 'Picked for You'], hybrid: ['Híbrido (mío)', 'Hybrid (mine)'], ease: ['EASE solo', 'EASE only'], ray: ['Regla de Ray', 'Ray’s rule'], best: ['Más vendidos', 'Bestsellers'], staff: ['Staff picks', 'Staff picks'],
+  bought: ['¡Lo compró!', 'Bought it!'], pre: ['Preventa', 'Preorder'],
+  hitsOf: ['de 6 libros los compró después', 'of 6 books bought afterwards'],
+  sTitle: ['Socios (de 100) que compraron uno de sus 6 libros', 'Members (of 100) who bought one of their 6 books'],
+  sText: ['3.400 socios que compraron algo para sí entre el 1 de noviembre y el 20 de diciembre de 2026. Todo se armó con datos hasta el 31 de octubre; los ajustes se eligieron antes, en septiembre-octubre.', '3,400 members who bought something for themselves between 1 November and 20 December 2026. Everything was built with data up to 31 October; settings were chosen earlier, on September–October.'],
+  sNote: ['Pasá el mouse por cada barra para ver recall, NDCG y cuántos libros distintos recomienda.', 'Hover a bar for recall, NDCG and how many different books it recommends.'],
+  segTitle: ['¿Sirve también para quien compró poco?', 'Does it work for light readers too?'], segText: ['Aciertos por cada 100 socios, según cuántos libros habían comprado antes.', 'Hits per 100 members, by how many books they had bought before.'],
+  coldTitle: ['Socios nuevos, sin compras', 'New members with no purchases'], coldText: ['436 socios cuya primera compra cayó en una ventana de prueba. Los géneros favoritos del formulario triplican los aciertos.', '436 members whose first purchase fell in a test window. Favourite genres from the signup form triple the hits.'],
+  wTitle: ['Cuando un staff pick justo le calzaba al socio…', 'When a staff pick happened to fit the member…'],
+  wText: ['Seis meses de newsletter con los mismos 6 libros para todos son un experimento natural: a algunos socios un libro les calzaba perfecto. Barra = % de envíos de ese libro que terminaron en compra desde el email, según qué tan arriba lo ponía el modelo para ese socio.', 'Six months of the same 6 books for everyone is a natural experiment: for some members a book happened to be a perfect fit. Bar = % of sends of that book that ended in a purchase from the email, by how high the model ranked it for that member.'],
+  wNote: ['Líneas: intervalo de 90%. Un email personalizado pone un libro del “top 6” en cada lugar.', 'Lines: 90% interval. A personalised email puts a top-6 fit in every slot.'],
+  cTitle: ['Calculadora: email personalizado vs. staff picks', 'Calculator: personalised email vs staff picks'],
+  cText: ['Libros extra vendidos desde el email por mes, con las tasas medidas a la izquierda.', 'Extra books sold from the email per month, using the rates measured on the left.'],
+  slAud: ['Socios que reciben el email', 'Members who get the email'], slCan: ['% que igual se habría vendido en la tienda', '% that would have sold in the shop anyway'], slPrice: ['Precio pagado promedio', 'Average price paid'], slCase: ['Escenario de las tasas', 'Rate scenario'],
+  cases: [['bajo', 'central', 'alto'], ['low', 'central', 'high']],
+  kBooks: ['Libros extra / mes', 'Extra books / month'], kRev: ['Ingresos extra', 'Extra revenue'], kProfit: ['Ganancia extra / mes', 'Extra profit / month'], perMonth: ['por mes', 'per month'], perYear: ['por año', 'a year'],
+  vs: ['vs.', 'vs'], cNote: ['Margen 40% del precio pagado. El caso bajo de mi informe usa el escenario bajo y 50% “se habría vendido igual”. Para saberlo de verdad: dejar 10% de los socios con staff picks dos meses.', 'Margin 40% of price paid. My report’s low case uses the low scenario and 50% “would have sold anyway”. To know for sure: keep 10% of members on staff picks for two months.'],
+  pTitle: ['Libros que compran los mismos lectores', 'Books bought by the same readers'],
+  pText: ['Para armar mesas de “si te gustó…” en las tiendas: pares con muchos lectores en común, sin contar mismo autor ni misma saga (eso cualquier librero lo sabe). Lift = cuántas veces más seguido que por azar.', 'For “if you liked…” tables in the shops: pairs with many shared readers, leaving out same author and same series (any bookseller knows those). Lift = how many times more often than chance.'],
+  shared: ['lectores en común', 'shared readers'], lift: ['más que por azar', 'more than chance'],
+  foot: ['Escenario con datos sintéticos · Lanternfield Books es ficticia.', 'Scenario with synthetic data · Lanternfield Books is fictional.'],
+};
+const T = k => { const v = TXT[k]; return v ? v[LF.lang === 'es' ? 0 : 1] : k; };
+let D, state = {mode: 'back', seg: 'all', hits: false, q: '', sel: 0, list: 'hybrid'};
+const B = i => D.books[i];
+const col = i => LF.GENRE_COL[B(i)[2]] || '#777';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+
+function reasonText(kind, ref, j) {
+  const b = B(j), r = ref >= 0 ? B(ref) : null, es = LF.lang === 'es';
+  const ser = b[3] ? (/^the /i.test(b[3]) ? b[3] : (es ? b[3] : 'the ' + b[3])) : '';
+  if (kind === 'series') return es ? `Sigue la saga <b>${esc(b[3])}</b>${r ? `, después de <i>${esc(r[0])}</i>` : ''}` : `Next in <b>${esc(ser)}</b> series${r ? `, after <i>${esc(r[0])}</i>` : ''}`;
+  if (kind === 'author') return es ? `Más de <b>${esc(b[1])}</b>${r ? `, que escribió <i>${esc(r[0])}</i>` : ''}` : `More from <b>${esc(b[1])}</b>${r ? `, who wrote <i>${esc(r[0])}</i>` : ''}`;
+  if (kind === 'because') return r ? (es ? `Porque leíste <i>${esc(r[0])}</i>` : `Because you read <i>${esc(r[0])}</i>`) : T('ehead');
+  if (kind === 'genre') return es ? `Favorito de quienes aman <b>${esc(LF.genre(b[2]))}</b>` : `Popular with readers who love <b>${esc(b[2])}</b>`;
+  return es ? 'Un favorito de Lanternfield esta temporada' : 'A favourite at Lanternfield this season';
+}
+function listFor(m, key) {
+  if (state.mode === 'jan') return key === 'staff' ? D.staff_jan.map(j => [j, null, -1]) : m.jan;
+  if (key === 'hybrid') return m.hybrid;
+  if (key === 'staff') return D.staff_nov.map(j => [j, null, -1]);
+  return m[key].map(j => [j, null, -1]);
+}
+function hitsOf(m, key) { const s = new Set(m.bought); return listFor(m, key).filter(x => s.has(x[0])).length; }
+
+function filtered() {
+  return D.members.filter(m => (state.seg === 'all' || m.seg === state.seg) && (!state.hits || hitsOf(m, 'hybrid') > 0) &&
+    (!state.q || m.id.toLowerCase().includes(state.q.toLowerCase())) && (state.mode === 'back' || m.in_jan));
+}
+function renderRoster() {
+  const segs = ['all', '1-2', '3-4', '5-9', '10-19', '20+'];
+  segChips.innerHTML = segs.map(s => `<button data-s="${s}" class="${state.seg === s ? 'on' : ''}">${s === 'all' ? T('all') : s}</button>`).join('');
+  hitChips.innerHTML = state.mode === 'back' ? `<button data-h="1" class="${state.hits ? 'on' : ''}">✓ ${T('hitsOnly')}</button>` : '';
+  const ms = filtered();
+  mlist.innerHTML = ms.map(m => {
+    const sh = state.mode === 'jan' ? m.dec_shelf : m.shelf;
+    const g = sh.slice(-10).map(x => `<i style="background:${col(x[0])}"></i>`).join('');
+    const h = state.mode === 'back' ? hitsOf(m, 'hybrid') : 0;
+    return `<div class="mrow ${D.members[state.sel] === m ? 'on' : ''}" data-id="${m.id}"><span class="id">${m.id}</span><span class="h">${h ? '✓'.repeat(h) : ''}</span><span class="g">${g}</span></div>`;
+  }).join('');
+  rosterNote.textContent = `${ms.length} · ${T('roster')}`;
+  q.placeholder = T('search');
+}
+function renderShelf() {
+  const m = D.members[state.sel];
+  const sh = state.mode === 'jan' ? m.dec_shelf : m.shelf;
+  const genres = [...new Set(sh.map(x => B(x[0])[2]))];
+  const boughtSet = new Set(listFor(m, state.list).map(x => x[0]));
+  let html = `<div class="who"><h2>${T('member')} ${m.id}</h2><span>${T('since')} ${m.joined} · <b class="mono">${state.mode === 'jan' ? m.n_dec : m.n}</b> ${T('nbooks')}</span></div>
+    <div class="lbl" style="margin-top:10px">${T('shelf')}</div><div class="shelf">`;
+  sh.forEach((x, k) => {
+    const b = B(x[0]), h = 50 + ((x[0] * 37) % 46);
+    html += `<div class="spine ${x[2] < 1 ? 'gift' : ''}" data-b="${x[0]}" data-d="${x[1]}" data-w="${x[2]}" style="height:${h}%;background:${col(x[0])}">${esc(b[0])}</div>`;
+  });
+  html += `</div><div class="legend">${genres.map(g => `<span><i style="background:${LF.GENRE_COL[g]}"></i>${esc(LF.genre(g))}</span>`).join('')}</div>`;
+  if (sh.some(x => x[2] < 1)) html += `<div class="note" style="margin-top:4px">${T('giftNote')}</div>`;
+  if (state.mode === 'back') {
+    html += `<div class="bought"><div class="lbl">${T('boughtNext')}</div><div class="blist">`;
+    html += m.bought.length ? m.bought.map(j => `<div class="bitem"><i style="background:${col(j)}"></i><span><b>${esc(B(j)[0])}</b> · ${esc(B(j)[1])}</span>${boughtSet.has(j) ? `<span class="ok">✓ ${T('recommended')}</span>` : ''}</div>`).join('') : `<div class="note">${T('noNext')}</div>`;
+    html += `</div></div>`;
+  }
+  shelfPanel.innerHTML = html;
+  shelfPanel.querySelectorAll('.spine').forEach(el => LF.hover(el, () => {
+    const b = B(+el.dataset.b);
+    return `<b>${esc(b[0])}</b><br>${esc(b[1])}<br>${esc(LF.genre(b[2]))}${b[3] ? ` · ${esc(b[3])} #${b[4]}` : ''}<br>${LF.t('Comprado', 'Bought')} ${el.dataset.d}${+el.dataset.w < 1 ? ' · ' + LF.t('probable regalo', 'likely gift') : ''}`;
+  }));
+}
+function renderEmail() {
+  const m = D.members[state.sel];
+  const keys = state.mode === 'jan' ? ['hybrid', 'staff'] : ['hybrid', 'ease', 'ray', 'best', 'staff'];
+  if (!keys.includes(state.list)) state.list = 'hybrid';
+  const L = listFor(m, state.list), bs = new Set(m.bought);
+  let html = `<div class="ehead"><div class="lamp" style="width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#ffe3a1 0,#f0a93a 45%,rgba(240,169,58,0) 72%)"></div><div><small>Lanternfield Books · ${state.mode === 'jan' ? LF.t('enero 2027', 'January 2027') : LF.t('noviembre 2026', 'November 2026')}</small><h3>${T('ehead')}</h3></div></div>`;
+  html += `<div class="lists">${keys.map(k => `<button data-k="${k}" class="${state.list === k ? 'on' : ''}">${T(k)}${state.mode === 'back' ? ` <b>${hitsOf(m, k)}</b>` : ''}</button>`).join('')}</div><div class="books">`;
+  L.forEach(([j, kind, ref]) => {
+    const b = B(j), hit = state.mode === 'back' && bs.has(j);
+    const pre = state.mode === 'jan' && b[5] >= '2027-01';
+    html += `<div class="book">${hit ? `<span class="stamp">✓ ${T('bought')}</span>` : ''}${pre ? `<span class="pre">${T('pre')}</span>` : ''}
+      <div class="cover" style="background:linear-gradient(${150 + (j * 17) % 40}deg,${tone(col(j), j)},${shade(col(j))})"><div class="t">${esc(b[0])}</div><div><div class="ser">${b[3] ? esc(b[3]) + ' · #' + b[4] : ''}</div><div class="a">${esc(b[1])}</div></div></div>
+      <div class="why">${kind ? reasonText(kind, ref, j) : esc(LF.genre(b[2]))}</div></div>`;
+  });
+  html += `</div>`;
+  if (state.mode === 'back') html += `<div class="escore"><b class="mono">${hitsOf(m, state.list)}</b> ${T('hitsOf')}</div>`;
+  emailPanel.innerHTML = html;
+  emailPanel.querySelectorAll('.cover').forEach((el, k) => LF.hover(el, () => {
+    const b = B(L[k][0]);
+    return `<b>${esc(b[0])}</b><br>${esc(b[1])} · ${esc(LF.genre(b[2]))}<br>${LF.t('Publicado', 'Published')} ${b[5]} · ${LF.money(b[6]).replace(/\.\d+$/, '')}`;
+  }));
+}
+function tone(hex, id) { const n = parseInt(hex.slice(1), 16), k = 0.82 + ((id * 53) % 37) / 100; const f = x => Math.min(255, Math.round(x * k)); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; }
+function shade(hex) { const n = parseInt(hex.slice(1), 16); const f = x => Math.max(0, Math.round(x * .62)); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; }
+function renderDesk() {
+  modeNote.textContent = state.mode === 'back' ? T('noteBack') : T('noteJan');
+  if (state.mode === 'jan' && !D.members[state.sel].in_jan) state.sel = D.members.findIndex(m => m.in_jan);
+  renderRoster(); renderShelf(); renderEmail();
+}
+// ---------- scoreboard
+function renderScore() {
+  const names = {"Staff picks (as sent)": ['Staff picks (como se enviaron)', 'Staff picks (as sent)'], "Bestsellers": ['Más vendidos', 'Bestsellers'], "Ray's rule (same authors)": ['Regla de Ray (mismos autores)', "Ray's rule (same authors)"],
+    "Genre profile": ['Perfil de géneros', 'Genre profile'], "Item-kNN": ['Item-kNN (“quienes compraron…”)', 'Item-kNN (“people who bought…”)'], "EASE": ['EASE', 'EASE'], "Hybrid": ['Híbrido: EASE + saga + autor', 'Hybrid: EASE + series + author']};
+  const nm = k => (names[k] || [k, k])[LF.lang === 'es' ? 0 : 1];
+  const rows = Object.entries(D.scoreboard).map(([k, v]) => ({label: nm(k), value: v['hit@6'] * 100, bold: k === 'Hybrid', color: k === 'Hybrid' ? '#e39a2d' : (k.startsWith('Staff') ? '#b4483c' : '#a39a8e'),
+    tip: `<b>${nm(k)}</b><br>${LF.fmt(v['hit@6'] * 100, 1)} ${LF.t('de cada 100 socios', 'of every 100 members')}<br>Recall@6 ${LF.fmt(v['recall@6'] * 100, 1)}% · NDCG@6 ${LF.fmt(v['ndcg@6'], 3)}<br>${LF.fmt(v.coverage)} ${LF.t('libros distintos en todas las listas', 'different books across all lists')}`}));
+  rows.sort((a, b) => b.value - a.value);
+  LF.hbars(scoreChart, rows, {max: 52, w: 560, labelW: 230, dec: 1});
+  const segs = ['1-2', '3-4', '5-9', '10-19', '20+'];
+  const order = ['Hybrid', 'EASE', "Ray's rule (same authors)", 'Bestsellers', 'Staff picks (as sent)'];
+  let h = `<tr><th></th>${segs.map(s => `<th>${s}</th>`).join('')}</tr>`;
+  order.forEach(k => {
+    const r = D.segments[k];
+    h += `<tr><td class="n">${nm(k)}</td>${segs.map(s => { const v = r[s] * 100; const a = Math.min(1, v / 55); return `<td data-k="${k}" data-s="${s}" style="background:rgba(227,154,45,${.08 + a * .85});color:${a > .6 ? '#1d1408' : '#2a2420'}">${LF.fmt(v, 0)}</td>`; }).join('')}</tr>`;
+  });
+  heat.innerHTML = h;
+  heat.querySelectorAll('td[data-k]').forEach(td => LF.hover(td, () => `<b>${nm(td.dataset.k)}</b><br>${LF.t('Socios con', 'Members with')} ${td.dataset.s} ${LF.t('libros antes', 'books before')}:<br>${LF.fmt(D.segments[td.dataset.k][td.dataset.s] * 100, 1)} ${LF.t('de cada 100 compraron uno de sus 6', 'of every 100 bought one of their 6')}`));
+  const cn = {"Bestsellers (everyone)": ['Más vendidos (todos)', 'Bestsellers (everyone)'], "Bestsellers, series start only": ['Más vendidos, solo primeros de saga', 'Bestsellers, series starters only'], "What new members buy first": ['Lo que compran primero los nuevos', 'What new members buy first'], "Home-shop bestsellers": ['Más vendidos de su tienda', 'Home-shop bestsellers'], "Favourite genres (if ticked)": ['Sus géneros favoritos (si los marcó)', 'Favourite genres (if ticked)']};
+  const crow = Object.entries(D.cold).map(([k, v]) => ({label: (cn[k] || [k, k])[LF.lang === 'es' ? 0 : 1], value: v['hit@6 (ticked genres)'] * 100, bold: k.startsWith('Fav'), color: k.startsWith('Fav') ? '#2f7d5b' : '#a39a8e',
+    tip: `<b>${(cn[k] || [k, k])[LF.lang === 'es' ? 0 : 1]}</b><br>${LF.t('Con géneros marcados', 'Ticked genres')}: ${LF.fmt(v['hit@6 (ticked genres)'] * 100, 1)} / 100<br>${LF.t('Todos los nuevos', 'All new members')}: ${LF.fmt(v['hit@6 (all new)'] * 100, 1)} / 100`}));
+  LF.hbars(coldChart, crow, {max: 18, w: 520, labelW: 250, dec: 1, rowH: 26});
+}
+// ---------- worth
+function renderWorth() {
+  const c = D.value.curve, host = curve; host.innerHTML = '';
+  const W = 540, H = 250, L = 46, Bm = 40, mx = Math.max(...c.map(r => r.high)) * 100 * 1.1;
+  const s = LF.svg('svg', {viewBox: `0 0 ${W} ${H}`, width: '100%'}, host);
+  const bw = (W - L - 10) / c.length;
+  for (let g = 0; g <= mx; g += 0.5) { const y = H - Bm - (H - Bm - 10) * g / mx; LF.svg('line', {x1: L, x2: W - 6, y1: y, y2: y, stroke: '#ece2d0'}, s); LF.svg('text', {x: L - 6, y: y + 4, 'text-anchor': 'end', 'font-size': 10.5, 'font-family': 'IBM Plex Mono', fill: '#8d8276'}, s).textContent = LF.fmt(g, 1) + '%'; }
+  c.forEach((r, i) => {
+    const x = L + i * bw + 8, v = r['buy rate per pick'] * 100, y = H - Bm - (H - Bm - 10) * v / mx;
+    const g = LF.svg('g', {}, s);
+    LF.svg('rect', {x, y, width: bw - 16, height: H - Bm - y, rx: 4, fill: i === 0 ? '#e39a2d' : '#cbbfae'}, g);
+    const yl = H - Bm - (H - Bm - 10) * r.low * 100 / mx, yh = H - Bm - (H - Bm - 10) * r.high * 100 / mx, cx = x + (bw - 16) / 2;
+    LF.svg('line', {x1: cx, x2: cx, y1: yl, y2: yh, stroke: '#2a2420'}, g);
+    LF.svg('text', {x: cx, y: H - Bm + 16, 'text-anchor': 'middle', 'font-size': 11.5, fill: '#2a2420'}, g).textContent = r.fit.replace('500+ / owned', LF.t('500+', '500+'));
+    LF.hover(g, `<b>${LF.t('Ranking del modelo', 'Model rank')} ${r.fit}</b><br>${LF.fmt(r.pick_sends)} ${LF.t('envíos de ese libro', 'sends of that book')}<br>${r.buys} ${LF.t('compras desde el email', 'purchases from the email')}<br>${LF.fmt(v, 2)}% (${LF.fmt(r.low * 100, 2)}–${LF.fmt(r.high * 100, 2)}%)`);
+  });
+  LF.svg('text', {x: L + (W - L) / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 11.5, fill: '#5b5148'}, s).textContent = LF.t('qué tan arriba ponía el modelo ese staff pick para ese socio', 'how high the model ranked that staff pick for that member');
+  aud.value = aud.value === '' || !worthInit ? D.value.audience : aud.value;
+  price.value = !worthInit ? D.value.avg_paid.toFixed(1) : price.value;
+  worthInit = true; calc();
+}
+let worthInit = false;
+function calc() {
+  const v = D.value, k = +document.getElementById('case').value, a = +aud.value, cn = +can.value / 100, p = +price.value;
+  const st = [v.staff[0], v.staff[1], v.staff[2]], pe = [v.personal[0], v.personal[1], v.personal[2]];
+  // low scenario = low personalised vs high staff; high = high personalised vs low staff (as in the report)
+  const per = [pe[0] - st[2], pe[1] - st[1], pe[2] - st[0]][k] / v.audience;
+  const books = Math.max(0, per * a * (1 - cn));
+  oAud.textContent = LF.fmt(a); oCan.textContent = Math.round(cn * 100) + '%'; oPrice.textContent = LF.money(p).replace(/(\d)$/, '$1') + (p % 1 ? '' : ''); oPrice.textContent = (LF.lang === 'es' ? 'US$' : '$') + LF.fmt(p, 2);
+  oCase.textContent = TXT.cases[LF.lang === 'es' ? 0 : 1][k];
+  kBooks.textContent = '+' + LF.fmt(books);
+  kBooksS.textContent = `${LF.fmt(pe[k] / v.audience * a)} ${T('vs')} ${LF.fmt(st[[2, 1, 0][k]] / v.audience * a)} ${LF.t('libros', 'books')}`;
+  kRev.textContent = '+' + LF.money(books * p);
+  kProfit.textContent = '+' + LF.money(books * p * 0.4);
+  kYear.textContent = '+' + LF.money(books * p * 0.4 * 12) + ' ' + T('perYear');
+}
+// ---------- tables
+function renderTables() {
+  pairs.innerHTML = D.pairs.map(r => {
+    const ca = LF.GENRE_COL[r.genre_a] || '#777', cb = LF.GENRE_COL[r.genre_b] || '#777';
+    return `<div class="panel pair"><div class="two"><div class="mini" style="background:linear-gradient(160deg,${ca},${shade(ca)})">${esc(r.book_a)}<small>${esc(r.author_a)}</small></div><div class="plus">+</div><div class="mini" style="background:linear-gradient(160deg,${cb},${shade(cb)})">${esc(r.book_b)}<small>${esc(r.author_b)}</small></div></div>
+      <div class="meta"><b>${r.shared_readers}</b> ${T('shared')} · <b>${LF.fmt(r.lift, 1)}×</b> ${T('lift')}<br>${esc(LF.genre(r.genre_a))}</div></div>`;
+  }).join('');
+}
+// ---------- wiring
+function i18n() {
+  document.documentElement.lang = LF.lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = T(el.dataset.i18n));
+  langSeg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.l === LF.lang));
+}
+function renderAll() { i18n(); renderDesk(); renderScore(); renderWorth(); renderTables(); }
+tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tabs.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + b.dataset.v)); });
+langSeg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; LF.setLang(b.dataset.l); renderAll(); });
+modeSeg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.mode = b.dataset.m; modeSeg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderDesk(); });
+segChips.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.seg = b.dataset.s; renderRoster(); });
+hitChips.addEventListener('click', e => { if (!e.target.closest('button')) return; state.hits = !state.hits; renderRoster(); });
+q.addEventListener('input', () => { state.q = q.value; renderRoster(); });
+mlist.addEventListener('click', e => { const r = e.target.closest('.mrow'); if (!r) return; state.sel = D.members.findIndex(m => m.id === r.dataset.id); renderRoster(); renderShelf(); renderEmail(); });
+emailPanel.addEventListener('click', e => { const b = e.target.closest('.lists button'); if (!b) return; state.list = b.dataset.k; renderEmail(); renderShelf(); });
+['aud', 'can', 'price', 'case'].forEach(id => document.getElementById(id).addEventListener('input', calc));
+fetch('lf_data.json').then(r => r.json()).then(d => {
+  D = d;
+  // open on a member with a few hits and a full shelf, so the first view tells the story
+  const start = D.members.findIndex(m => m.n >= 10 && hitsOf(m, 'hybrid') >= 2 && hitsOf(m, 'staff') === 0 && m.in_jan && new Set(m.hybrid.map(x => B(x[0])[2])).size >= 3 && new Set(m.shelf.map(x => B(x[0])[2])).size >= 3);
+  state.sel = start >= 0 ? start : 0;
+  renderAll();
+});
+</script>
+</body>
+</html>

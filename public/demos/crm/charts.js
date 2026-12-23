@@ -38,7 +38,7 @@ window.CRMCharts = (function () {
   const labelStep = (n, room, min) => Math.max(1, Math.ceil(n / Math.max(1, Math.floor(room / min))));
 
   // Line/area chart with a hover crosshair.
-  // o: { width, height, labels, series:[{values, color, fill, dash}], fmtAxis, goal:{value,label}, tips(i), act(i) }
+  // o: { width, height, labels, series:[{values, color, fill, dash, openEnd}], fmtAxis, goal:{value,label}, tips(i), act(i) }
   function line(o) {
     const W = o.width, H = o.height || 240, pl = 58, pr = 18, pt = 18, pb = 30, n = o.labels.length;
     const vals = o.series.flatMap((s) => s.values).filter((v) => v != null);
@@ -63,10 +63,19 @@ window.CRMCharts = (function () {
         s += `<defs><linearGradient id="${id}-${si}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:${se.color};stop-opacity:.3"/><stop offset="1" style="stop-color:${se.color};stop-opacity:0"/></linearGradient></defs>`;
         s += `<path class="area" d="${d} L${f1(pts[pts.length - 1][0])} ${f1(y(0))} L${f1(pts[0][0])} ${f1(y(0))} Z" fill="url(#${id}-${si})"/>`;
       }
+      // openEnd: the last point is a period still in progress (this month): dashed last segment, hollow point, small label.
+      const open = se.openEnd && !se.dash && pts.length > 1 && pts[pts.length - 1][2] === n - 1;
+      const solid = open ? pts.slice(0, -1) : pts;
+      const sd = solid.map((p, k) => (k ? 'L' : 'M') + f1(p[0]) + ' ' + f1(p[1])).join(' ');
       s += se.dash
         ? `<path class="ln dash" d="${d}" style="stroke:${se.color}"/>`
-        : `<path class="ln draw" pathLength="1" d="${d}" style="stroke:${se.color}"/>`;
-      pts.forEach((p) => { s += `<circle class="pt" data-i="${p[2]}" cx="${f1(p[0])}" cy="${f1(p[1])}" r="4" style="stroke:${se.color}"/>`; });
+        : `<path class="ln draw" pathLength="1" d="${sd}" style="stroke:${se.color}"/>`;
+      if (open) {
+        const a = pts[pts.length - 2], b = pts[pts.length - 1];
+        s += `<path class="ln dash open-seg" d="M${f1(a[0])} ${f1(a[1])} L${f1(b[0])} ${f1(b[1])}" style="stroke:${se.color}"/>`;
+        s += `<text class="open-label" x="${f1(b[0] - 8)}" y="${f1(Math.min(H - pb - 8, b[1] + 20))}" text-anchor="end">${esc(se.openEnd)}</text>`;
+      }
+      pts.forEach((p, k) => { s += `<circle class="pt${open && k === pts.length - 1 ? ' open' : ''}" data-i="${p[2]}" cx="${f1(p[0])}" cy="${f1(p[1])}" r="4" style="stroke:${se.color}"/>`; });
     });
     for (let i = 0; i < n; i++) {
       const x0 = i === 0 ? pl - 12 : (x(i - 1) + x(i)) / 2, x1 = i === n - 1 ? W - pr + 12 : (x(i) + x(i + 1)) / 2;

@@ -5,7 +5,7 @@ Standalone front-end CRM demo: plain HTML, CSS and JavaScript, no build step and
 ## Files
 | File | What it holds |
 | --- | --- |
-| `config.js` | Per-client settings: brand, business name, accent color, theme, currency, locale, language, user, team, pipeline stages, monthly goal. |
+| `config.js` | Per-client settings: brand, business name, accent color, theme, currency, locale, language, user, team, pipeline stages, monthly goal, optional demo bar (`demo`: null for a client, or `{ back, backEn }` links). |
 | `i18n.js` | Spanish and English text. Config values starting with `@` are translation keys. |
 | `data.js` | Sample data, generated from a fixed seed with dates anchored to today. Swap it for the client's data. |
 | `charts.js` | Small SVG chart kit (line, bars, donut, ring, sparkline, heatmap, funnel) with hover details built in. |

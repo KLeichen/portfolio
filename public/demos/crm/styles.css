@@ -202,7 +202,7 @@ kbd {
 
 /* ---------------------------------------------------------------- page layout */
 .view { max-width: 1680px; margin: 0 auto; padding: 24px var(--gutter) 40px; }
-.view.fit { display: flex; flex-direction: column; height: calc(100vh - var(--hdr)); height: calc(100dvh - var(--hdr)); padding-bottom: 18px; }
+.view.fit { display: flex; flex-direction: column; height: calc(100vh - var(--hdr) - var(--demo, 0px)); height: calc(100dvh - var(--hdr) - var(--demo, 0px)); padding-bottom: 18px; }
 .view.fit #dealsBody { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
 .page-head h1 { font-size: 1.6rem; font-weight: 700; }
@@ -535,7 +535,8 @@ span.who.sm { display: inline-flex; }
 .deal:hover::before { opacity: 1; }
 .deal:active { cursor: grabbing; }
 .deal-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
-.deal-t { min-width: 0; font-size: .83rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.deal-t { min-width: 0; font-size: .83rem; font-weight: 600; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.deal-v { flex: none; }
 .deal-v { flex: none; font-size: .83rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .deal-bot { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--muted); font-size: .74rem; }
 .deal-co { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -568,6 +569,7 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
 .board.tight .deal .avatar.xs { width: 16px; height: 16px; font-size: .46rem; }
 .board.dense .deal { padding: 6px 9px; }
 .board.dense .deal-bot { display: none; }
+.board.dense .deal-t { -webkit-line-clamp: 1; }
 .board.dense .deal.late::before, .board.dense .deal.stale::before { opacity: 1; background: var(--warn); }
 .board.dense .deal.late::before { background: var(--bad); }
 
@@ -787,6 +789,9 @@ text.ax { fill: var(--faint); font-size: 11px; }
 .area { pointer-events: none; }
 .pt { fill: var(--surface); stroke-width: 2; pointer-events: none; transform-box: fill-box; transform-origin: center; transition: transform .12s; }
 .pt.on { transform: scale(1.5); }
+.pt.open { stroke-dasharray: 3 2; }
+.open-label { font-size: 11px; fill: var(--muted); font-weight: 500; }
+.view.anim .open-label { animation: fadeIn .4s .8s both; }
 .spark .pt { opacity: 0; }
 .spark .pt.on { opacity: 1; transform: scale(1.25); }
 .band { fill: transparent; }
@@ -938,3 +943,15 @@ text.ax { fill: var(--faint); font-size: 11px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Demo bar: only when config.js sets `demo` (the portfolio copy). */
+.demo-on { --demo: 34px; }
+.demo-bar { height: var(--demo); display: flex; align-items: center; justify-content: center; gap: 14px; padding: 0 16px; font-size: .8rem;
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg)); border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border)); color: var(--text); }
+.demo-bar .demo-tag { font-weight: 700; font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); background: var(--accent); padding: 2px 7px; border-radius: 999px; }
+.demo-bar .demo-txt { color: var(--muted); }
+.demo-bar button, .demo-bar a { font: inherit; color: var(--accent); background: none; border: 0; padding: 4px 6px; cursor: pointer; font-weight: 600; border-radius: 6px; text-decoration: none; }
+.demo-bar button:hover, .demo-bar a:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.demo-bar .demo-back { margin-left: auto; }
+.demo-bar .demo-sp { flex: 1; }
+@media (max-width: 640px) { .demo-bar .demo-txt { display: none; } .demo-bar { gap: 8px; font-size: .76rem; } }

@@ -2,7 +2,8 @@
 import { getCollection } from 'astro:content';
 import { t, contact, projectPath, type Lang } from '../i18n/ui';
 import { themes, fallbackTheme, heroMetrics, process, processFns, toolGroups, career, copy } from '../data/showcase';
-import { kinds, caseInfo, byRank } from '../data/cases';
+import { byRank } from '../data/cases';
+import CaseStage from './CaseStage.astro';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -10,8 +11,6 @@ const c = copy[lang];
 
 const projects = byRank((await getCollection('projects', (p) => p.data.lang === lang))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()));
-const kindCounts = kinds.map((k) => ({ ...k, n: projects.filter((p) => caseInfo(p.data.page)?.kinds.includes(k.id)).length })).filter((k) => k.n);
-const lead = (p: (typeof projects)[number]) => p.data.highlights[caseInfo(p.data.page)?.lead ?? 0] ?? p.data.highlights[0];
 const byPage = new Map(projects.map((p) => [p.data.page, p]));
 const theme = (page: string) => themes[page] ?? fallbackTheme;
 const metrics = heroMetrics.filter((m) => byPage.has(m.page));
@@ -138,62 +137,8 @@ kevin.<span class="fn">summary</span>()</code></pre>
       <p>{c.casesSub}</p>
     </header>
 
-    <div class="filters" role="group" aria-label={c.filterLabel} data-tool-label={c.toolLabel}>
-      <button type="button" class="fchip on" data-filter="all" aria-pressed="true">{c.all} <span>{projects.length}</span></button>
-      {kindCounts.map((k) => <button type="button" class="fchip" data-filter={`kind:${k.id}`} aria-pressed="false">{k.label[lang]} <span>{k.n}</span></button>)}
-      <button type="button" class="fchip tool-chip" data-filter="" aria-pressed="true" hidden><span class="tc-name"></span> <b aria-hidden="true">×</b></button>
-    </div>
-
-    <div class="car" data-car>
-      <div class="car-track" tabindex="0" aria-roledescription="carousel" aria-label={c.casesTitle(projects.length)}>
-        {projects.map((p, i) => {
-          const th = theme(p.data.page);
-          const info = caseInfo(p.data.page);
-          const h = lead(p);
-          const tools = p.data.tools.map(toolKey).join(' ');
-          return (
-            <article class="slide" data-i={i} data-kinds={info?.kinds.join(' ') ?? ''} data-tools={tools}
-              style={`--c:${th.accent};--paper:${th.paper}`} aria-roledescription="slide" aria-label={`${i + 1} / ${projects.length}: ${p.data.title}`}>
-              <a class="sl-cover" href={projectPath(lang, p.data.page)} tabindex="-1" aria-hidden="true">
-                <img src={p.data.cover} alt="" loading={i < 2 ? 'eager' : 'lazy'} />
-              </a>
-              <div class="sl-body">
-                <p class="sl-meta">{th.field[lang]} · {th.method[lang]}</p>
-                <h3><a href={projectPath(lang, p.data.page)}>{p.data.title}</a></h3>
-                {info ? (
-                  <dl class="brief">
-                    <div><dt>{c.brief.problem}</dt><dd>{info.problem[lang]}</dd></div>
-                    <div><dt>{c.brief.approach}</dt><dd>{info.approach[lang]}</dd></div>
-                    <div><dt>{c.brief.result}</dt><dd>{info.result[lang]}</dd></div>
-                  </dl>
-                ) : <p class="sl-sum">{p.data.summary}</p>}
-                {h && <p class="headline"><b>{h.value}</b><span>{h.label}</span></p>}
-                <div class="sl-foot">
-                  <div class="chips">{p.data.tools.slice(0, 5).map((tool) => <span class="chip">{tool}</span>)}</div>
-                  <div class="sl-btns">
-                    {p.data.embed && <a class="btn btn-ghost sm" href={projectPath(lang, p.data.page) + '#demo'}><Fragment set:html={svg(icon.play, 14)} /> {c.tryTool}</a>}
-                    <a class="btn btn-case sm" href={projectPath(lang, p.data.page)}>{c.open} <Fragment set:html={svg(icon.arrow, 16)} /></a>
-                  </div>
-                </div>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-      <div class="car-nav">
-        <button type="button" class="car-btn prev" aria-label={c.prev}><Fragment set:html={svg(icon.left, 20)} /></button>
-        <div class="pills" role="tablist" aria-label={c.casesTitle(projects.length)}>
-          {projects.map((p, i) => (
-            <button type="button" class:list={['pill', { on: i === 0 }]} data-i={i} role="tab" aria-selected={i === 0 ? 'true' : 'false'} style={`--c:${theme(p.data.page).accent}`} title={p.data.title}>
-              <i></i>{theme(p.data.page).short[lang]}
-            </button>
-          ))}
-        </div>
-        <span class="car-count" aria-live="polite"><b>1</b> / <span>{projects.length}</span></span>
-        <button type="button" class="car-btn next" aria-label={c.next}><Fragment set:html={svg(icon.right, 20)} /></button>
-      </div>
-    </div>
   </div>
+  <CaseStage lang={lang} projects={projects} toolKey={toolKey} />
 </section>
 
 <!-- ===== Also built: the CRM (#9) ===== -->
@@ -398,70 +343,6 @@ kevin.<span class="fn">summary</span>()</code></pre>
     });
     chart.addEventListener('mouseleave', () => chart.classList.remove('focus'));
   }
-
-  // Cases carousel: native horizontal scroll with snap (swipe on phones), arrows, pills and keys.
-  const car = document.querySelector<HTMLElement>('[data-car]');
-  if (car) {
-    const track = car.querySelector<HTMLElement>('.car-track')!;
-    const slides = [...car.querySelectorAll<HTMLElement>('.slide')];
-    const pills = [...car.querySelectorAll<HTMLElement>('.pill')];
-    const count = car.querySelector<HTMLElement>('.car-count')!;
-    const chips = [...document.querySelectorAll<HTMLElement>('.fchip')];
-    const toolChip = document.querySelector<HTMLElement>('.tool-chip')!;
-    const visible = () => slides.filter((s) => !s.hidden);
-    let cur = 0;
-    const mark = (i: number) => {
-      cur = i;
-      const vis = visible();
-      pills.forEach((p) => { const on = p.dataset.i === vis[i]?.dataset.i; p.classList.toggle('on', on); p.setAttribute('aria-selected', String(on)); });
-      count.innerHTML = `<b>${vis.length ? i + 1 : 0}</b> / <span>${vis.length}</span>`;
-      car.querySelector<HTMLButtonElement>('.prev')!.disabled = i <= 0;
-      car.querySelector<HTMLButtonElement>('.next')!.disabled = i >= vis.length - 1;
-    };
-    const go = (i: number, smooth = true) => {
-      const vis = visible();
-      i = Math.max(0, Math.min(vis.length - 1, i));
-      if (!vis[i]) return;
-      track.scrollTo({ left: vis[i].offsetLeft - track.offsetLeft, behavior: smooth ? 'smooth' : 'auto' });
-      mark(i);
-    };
-    let raf = 0;
-    track.addEventListener('scroll', () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const vis = visible();
-        const x = track.scrollLeft;
-        let best = 0;
-        vis.forEach((s, i) => { if (Math.abs(s.offsetLeft - track.offsetLeft - x) < Math.abs(vis[best].offsetLeft - track.offsetLeft - x)) best = i; });
-        if (best !== cur) mark(best);
-      });
-    }, { passive: true });
-    car.querySelector('.prev')!.addEventListener('click', () => go(cur - 1));
-    car.querySelector('.next')!.addEventListener('click', () => go(cur + 1));
-    pills.forEach((p) => p.addEventListener('click', () => go(visible().findIndex((s) => s.dataset.i === p.dataset.i))));
-    track.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
-    });
-    const apply = (filter: string, label?: string) => {
-      const [type, val] = filter.split(':');
-      slides.forEach((s) => {
-        s.hidden = type === 'kind' ? !s.dataset.kinds!.split(' ').includes(val) : type === 'tool' ? !s.dataset.tools!.split(' ').includes(val) : false;
-      });
-      pills.forEach((p) => { p.hidden = slides[+p.dataset.i!].hidden; });
-      chips.forEach((ch) => { const on = ch.dataset.filter === filter || (ch === toolChip && type === 'tool'); ch.classList.toggle('on', on); ch.setAttribute('aria-pressed', String(on)); });
-      toolChip.hidden = type !== 'tool';
-      if (type === 'tool' && label) toolChip.querySelector('.tc-name')!.textContent = `${toolChip.closest('.filters')!.getAttribute('data-tool-label') ?? ''}${label}`;
-      go(0, false);
-    };
-    chips.forEach((ch) => ch.addEventListener('click', () => apply(ch === toolChip ? 'all' : ch.dataset.filter!)));
-    document.querySelectorAll<HTMLElement>('.tool').forEach((b) => b.addEventListener('click', () => {
-      apply('tool:' + b.dataset.tool, b.dataset.name);
-      document.getElementById('projects')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }));
-    window.addEventListener('resize', () => go(cur, false));
-    mark(0);
-  }
 </script>
 
 <style>
@@ -542,6 +423,21 @@ kevin.<span class="fn">summary</span>()</code></pre>
   .sec-code { font-family: var(--mono); font-size: .84rem; color: var(--muted); }
   .sec h2 { font-size: clamp(2rem, 4vw, 3rem); margin-top: 14px; }
   .sec p { color: var(--muted); margin: 12px 0 0; font-size: 1.04rem; }
+  /* Keep the whole case stage on the first screen when the menu jumps here */
+  #projects { padding: 48px 0 44px; }
+  #projects .sec { margin-bottom: 22px; }
+  @media (max-height: 860px) and (min-width: 860px) {
+    #projects { padding: 26px 0 32px; }
+    #projects .sec { margin-bottom: 12px; }
+    #projects .sec h2 { font-size: 2rem; margin-top: 8px; }
+    #projects .sec p { display: none; }
+  }
+  @media (max-height: 720px) and (min-width: 860px) {
+    #projects { padding-top: 14px; }
+    #projects .sec :is(.prompt, .sec-code) { display: none; }
+    #projects .sec h2 { font-size: 1.7rem; margin-top: 0; }
+    #projects .sec { margin-bottom: 6px; }
+  }
 
   /* ---------- Hero quick view ---------- */
   .quick { display: grid; gap: 6px; margin: 24px 0 0; padding-top: 16px; border-top: 1px solid var(--border-soft); max-width: 36em; }
@@ -549,59 +445,8 @@ kevin.<span class="fn">summary</span>()</code></pre>
   .quick dt { font-family: var(--mono); font-size: .74rem; color: var(--faint); }
   .quick dd { margin: 0; font-size: .92rem; color: var(--text); }
 
-  /* ---------- Filter chips ---------- */
-  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: -12px 0 22px; }
-  .fchip { font: inherit; font-size: .84rem; color: var(--muted); background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 7px 14px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; transition: color .15s, border-color .15s, background .15s; }
-  .fchip span { font-family: var(--mono); font-size: .72rem; color: var(--faint); }
-  .fchip:hover { color: var(--text); border-color: var(--accent); }
-  .fchip.on { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); font-weight: 600; }
-  .fchip.on span { color: var(--accent-ink); opacity: .75; }
-  .fchip[hidden] { display: none; }
-  .tool-chip b { font-weight: 700; }
-
-  /* ---------- Carousel ---------- */
-  .car { position: relative; }
-  .car-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: var(--r); outline: none; gap: 24px; }
-  .car-track::-webkit-scrollbar { display: none; }
-  .car-track:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
-  .slide { flex: 0 0 100%; scroll-snap-align: start; display: grid; grid-template-columns: 1fr 1.08fr; min-height: 470px;
-    background: var(--surface); border: 1px solid color-mix(in srgb, var(--c) 45%, var(--border-soft)); border-radius: var(--r); overflow: hidden; }
-  .slide[hidden] { display: none; }
-  .sl-cover { background: var(--paper); padding: 22px; display: grid; place-items: center; overflow: hidden; border-right: 1px solid var(--border-soft); }
-  .sl-cover img { width: 100%; height: 100%; max-height: 430px; object-fit: contain; transition: transform .6s var(--ease); }
-  .sl-cover:hover img { transform: scale(1.025); }
-  .sl-body { padding: 28px 30px 26px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .sl-meta { margin: 0; font-family: var(--mono); font-size: .74rem; color: var(--c); }
-  .sl-body h3 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1.2; }
-  .sl-body h3 a:hover { color: var(--c); }
-  .brief { margin: 0; display: grid; gap: 10px; }
-  .brief div { display: grid; grid-template-columns: 92px 1fr; gap: 12px; }
-  .brief dt { font-family: var(--mono); font-size: .72rem; color: var(--c); padding-top: 3px; }
-  .brief dd { margin: 0; color: #c5d1db; font-size: .93rem; line-height: 1.5; }
-  .sl-sum { color: var(--muted); margin: 0; }
-  .headline { margin: 2px 0 0; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--c) 10%, var(--bg)); border-left: 3px solid var(--c); }
-  .headline b { font-family: var(--mono); font-size: 1.45rem; color: var(--c); white-space: nowrap; font-weight: 600; }
-  .headline span { color: var(--muted); font-size: .86rem; line-height: 1.4; }
-  .sl-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .slide .chip { background: color-mix(in srgb, var(--c) 13%, transparent); color: var(--c); }
-  .sl-btns { display: flex; gap: 8px; flex-wrap: wrap; }
   .btn.sm { padding: 8px 14px; font-size: .86rem; }
-  .btn-case { background: var(--c); color: #0b1116; }
-  .btn-case:hover { background: color-mix(in srgb, var(--c) 85%, #fff); }
-
-  .car-nav { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
-  .car-btn { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--text); background: var(--surface); border: 1px solid var(--border); cursor: pointer; transition: border-color .15s, background .15s, opacity .15s; }
-  .car-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
-  .car-btn:disabled { opacity: .35; cursor: default; }
-  .pills { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-  .pill { font: inherit; font-size: .76rem; font-family: var(--mono); color: var(--muted); background: transparent; border: 1px solid var(--border-soft); border-radius: 999px; padding: 5px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: color .15s, border-color .15s, background .15s; }
-  .pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); opacity: .6; }
-  .pill:hover { color: var(--text); border-color: var(--c); }
-  .pill.on { color: var(--text); border-color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
-  .pill.on i { opacity: 1; }
-  .pill[hidden] { display: none; }
-  .car-count { flex: none; font-family: var(--mono); font-size: .8rem; color: var(--faint); min-width: 52px; text-align: center; }
-  .car-count b { color: var(--text); }
 
   /* ---------- CRM ---------- */
   .crm-card { display: grid; grid-template-columns: 1.25fr 1fr; background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--r); overflow: hidden; }
@@ -685,9 +530,7 @@ kevin.<span class="fn">summary</span>()</code></pre>
 
   @media (max-width: 1020px) {
     .hero-grid, .contact-grid { grid-template-columns: 1fr; }
-    .slide, .crm-card { grid-template-columns: 1fr; }
-    .sl-cover { border-right: 0; border-bottom: 1px solid var(--border-soft); height: 240px; }
-    .sl-cover img { max-height: 200px; }
+    .crm-card { grid-template-columns: 1fr; }
     .crm-shot { border-right: 0; border-bottom: 1px solid var(--border-soft); }
     .pipe { grid-template-columns: repeat(2, 1fr); }
     .node:nth-child(2)::after { content: none; }
@@ -696,16 +539,8 @@ kevin.<span class="fn">summary</span>()</code></pre>
     .hero { padding-top: 32px; }
     .code { font-size: .72rem; }
     .quick div { grid-template-columns: 1fr; gap: 0; }
-    .sl-cover { height: 180px; padding: 14px; }
-    .sl-cover img { max-height: 150px; }
-    .sl-body { padding: 20px 18px; }
-    .sl-body h3 { font-size: 1.2rem; }
-    .brief div { grid-template-columns: 1fr; gap: 2px; }
-    .headline b { font-size: 1.15rem; }
     .crm-body { padding: 22px 18px; }
     .crm-feats { grid-template-columns: 1fr; }
-    .pills { display: none; }
-    .car-nav { justify-content: space-between; }
     .about-grid { grid-template-columns: 1fr; }
     .portrait { max-width: 260px; }
     .kv { min-width: 0; width: 100%; }

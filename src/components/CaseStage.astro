@@ -1,0 +1,370 @@
+---
+// Home page cases: a looping stage that moves by itself. The case in the centre is
+// open, in its own colours and typeface, with a figure to play with; its neighbours
+// wait as narrow posters. Drag, swipe, arrows, keys or the timeline to move.
+import type { CollectionEntry } from 'astro:content';
+import { projectPath, type Lang } from '../i18n/ui';
+import { themes, fallbackTheme, copy } from '../data/showcase';
+import { kinds, caseInfo } from '../data/cases';
+import { looks, fallbackLook, stageFonts } from '../data/stage';
+import '../styles/figures.css';
+
+interface Props { lang: Lang; projects: CollectionEntry<'projects'>[]; toolKey: (tool: string) => string }
+const { lang, projects, toolKey } = Astro.props;
+const c = copy[lang];
+const theme = (page: string) => themes[page] ?? fallbackTheme;
+const kindCounts = kinds.map((k) => ({ ...k, n: projects.filter((p) => caseInfo(p.data.page)?.kinds.includes(k.id)).length })).filter((k) => k.n);
+const style = (page: string) => {
+  const l = looks[page] ?? fallbackLook;
+  return `--paper:${l.paper};--ink:${l.ink};--soft:${l.soft};--pop:${l.pop};--pop-ink:${l.popInk};--fig:${l.fig};--fig-ink:${l.figInk};--fig-soft:${l.figSoft};--pbg:${l.poster?.[0] ?? l.fig};--pink:${l.poster?.[1] ?? l.figInk};--face:${l.font},var(--sans);--fw:${l.weight};--fs:${l.scale}`;
+};
+---
+
+<div class="cases" data-stage data-lang={lang} data-fonts={stageFonts}>
+  <div class="container filters" role="group" aria-label={c.filterLabel} data-tool-label={c.toolLabel}>
+    <button type="button" class="flt on" data-filter="all" aria-pressed="true">{c.all}<sup>{projects.length}</sup></button>
+    {kindCounts.map((k) => <button type="button" class="flt" data-filter={`kind:${k.id}`} aria-pressed="false">{k.label[lang]}<sup>{k.n}</sup></button>)}
+    <button type="button" class="flt tool-flt" data-filter="all" aria-pressed="true" hidden><span></span> <b aria-hidden="true">×</b></button>
+  </div>
+
+  <div class="stage" role="region" aria-roledescription={c.stage.role} aria-label={c.casesTitle(projects.length)} tabindex="0">
+    {projects.map((p, i) => {
+      const page = p.data.page, l = looks[page] ?? fallbackLook, info = caseInfo(page), th = theme(page);
+      return (
+        <article class:list={['pn', { flip: l.flip }]} style={style(page)} data-page={page} data-kinds={info?.kinds.join(' ') ?? ''}
+          data-tools={p.data.tools.map(toolKey).join(' ')} aria-label={`${i + 1} / ${projects.length}: ${p.data.title}`}>
+          <div class="full">
+            <div class="fig-side"><div class="fig"></div></div>
+            <div class="txt">
+              <p class="field">{th.field[lang]}</p>
+              <h3><a href={projectPath(lang, page)}>{p.data.title}</a></h3>
+              {info ? (
+                <Fragment>
+                  <p class="res">{info.result[lang]}</p>
+                  <p>{info.problem[lang]}</p>
+                  <p class="how">{info.approach[lang]}</p>
+                </Fragment>
+              ) : <p>{p.data.summary}</p>}
+              <div class="acts">
+                <a class="go" href={projectPath(lang, page)}>{c.open}</a>
+                {p.data.embed && <a class="try" href={projectPath(lang, page) + '#demo'}>{c.tryTool}</a>}
+              </div>
+            </div>
+          </div>
+          <button type="button" class="poster" tabindex="-1" aria-label={`${th.short[lang]}: ${l.num} ${l.note[lang]}`}>
+            <span class="p-name">{th.short[lang]}</span>
+            <span class="p-num">{l.num.replace(lang === 'en' ? ',' : '\0', '.')}</span>
+            <span class="p-note">{l.note[lang]}</span>
+          </button>
+        </article>
+      );
+    })}
+  </div>
+
+  <div class="container rail">
+    <button type="button" class="rb prev" aria-label={c.prev}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+    <div class="line">
+      {projects.map((p) => (
+        <button type="button" style={`--c:${theme(p.data.page).accent}`} aria-label={p.data.title}><i><u></u></i><span>{theme(p.data.page).short[lang]}</span></button>
+      ))}
+    </div>
+    <button type="button" class="rb next" aria-label={c.next}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+    <button type="button" class="rb play" data-pause={c.stage.pause} data-play={c.stage.play} aria-label={c.stage.pause}>
+      <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" /></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  import { mountFigure, hideTip, type Figure } from '../scripts/case-figures';
+
+  const DWELL = 9500; // ms a case stays before the stage moves on
+  const root = document.querySelector<HTMLElement>('[data-stage]');
+  if (root) {
+    const lang = root.dataset.lang as 'es' | 'en';
+    const stage = root.querySelector<HTMLElement>('.stage')!;
+    const all = [...root.querySelectorAll<HTMLElement>('.pn')];
+    const ticks = [...root.querySelectorAll<HTMLElement>('.line button')];
+    const filters = [...root.querySelectorAll<HTMLElement>('.flt')];
+    const toolFlt = root.querySelector<HTMLElement>('.tool-flt')!;
+    const playBtn = root.querySelector<HTMLElement>('.play')!;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let list = all.slice(); // cases that pass the filter
+    let pos = 0, target = 0, vel = 0, raf = 0; // position in cases, may run past the ends: it wraps
+    let W = 0, N = 0, G = 0;
+    const figs = new Map<HTMLElement, Figure | null>();
+    let timers: number[] = [], active: HTMLElement | null = null;
+
+    const loops = () => list.length >= 4;
+    const mod = (i: number, n: number) => ((i % n) + n) % n;
+    const index = () => (loops() ? mod(Math.round(target), list.length) : Math.max(0, Math.min(list.length - 1, Math.round(target))));
+
+    // ----- layout -----
+    const measure = () => {
+      const vw = stage.clientWidth, phone = vw < 860;
+      G = phone ? 10 : 14;
+      W = phone ? vw - 44 : Math.min(1000, vw - 2 * (vw < 1200 ? 70 : 206));
+      // The first neighbour on each side fits whole on wide screens.
+      N = phone ? 132 : vw < 1200 ? 150 : Math.min(200, (vw - W) / 2 - G - 8);
+      stage.style.setProperty('--W', `${W}px`); stage.style.setProperty('--N', `${N}px`);
+    };
+    const place = () => {
+      const n = list.length, K = (W + N) / 2 + G;
+      list.forEach((p, i) => {
+        let d = i - pos;
+        if (loops()) d = mod(d + n / 2, n) - n / 2;
+        const a = Math.abs(d), open = Math.max(0, 1 - a), w = N + (W - N) * open;
+        const x = a <= 1 ? d * K : Math.sign(d) * (K + (a - 1) * (N + G));
+        p.style.width = `${w}px`;
+        p.style.transform = `translate3d(${x - w / 2}px,0,0)`;
+        p.style.setProperty('--q', String(Math.max(0, 1 - open * 1.6)));
+        p.style.visibility = Math.abs(x) - w / 2 > stage.clientWidth / 2 ? 'hidden' : '';
+        p.style.opacity = loops() && a > n / 2 - 0.5 ? String(Math.max(0, (n / 2 - a) * 2)) : '';
+      });
+    };
+    const step = () => {
+      raf = 0;
+      if (drag) { place(); return; }
+      vel = (vel + (target - pos) * 0.028) * 0.76; pos += vel;
+      if (Math.abs(target - pos) < 0.0006 && Math.abs(vel) < 0.0006) { pos = target; vel = 0; place(); settle(); return; }
+      if (Math.abs(target - pos) < 0.03) settle();
+      place(); kick();
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(step); };
+
+    // ----- the open case -----
+    const stopDemo = () => { timers.forEach(clearTimeout); timers = []; };
+    const ensure = (p?: HTMLElement) => { if (p && !figs.has(p)) figs.set(p, mountFigure(p.dataset.page!, p.querySelector<HTMLElement>('.fig')!, lang)); };
+    const settle = () => {
+      const p = list[index()];
+      if (!p || p === active) return;
+      stopDemo(); hideTip();
+      active = p;
+      all.forEach((x) => { x.classList.toggle('on', x === p); x.querySelector<HTMLElement>('.full')!.inert = x !== p; x.querySelector<HTMLElement>('.poster')!.inert = x === p; });
+      if (loops()) { const k = Math.round((target - index()) / list.length) * list.length; pos -= k; target -= k; }
+      const f = figs.get(p);
+      if (seen && !calm) f?.demo?.forEach(([ms, run]) => timers.push(window.setTimeout(run, ms)));
+      ensure(list[mod(index() + 1, list.length)]);
+      ensure(list[mod(index() - 1, list.length)]);
+    };
+    const mark = () => {
+      const p = list[index()];
+      ticks.forEach((b, i) => { const on = all[i] === p; b.classList.toggle('on', on); b.setAttribute('aria-current', String(on)); });
+    };
+    const go = (to: number, jump = false) => {
+      if (!list.length) return;
+      target = loops() ? to : Math.max(0, Math.min(list.length - 1, to));
+      const next = list[index()];
+      if (next !== active) { stopDemo(); ensure(next); figs.get(next)?.reset?.(); }
+      clock = 0; mark();
+      if (jump || calm) { pos = target; vel = 0; place(); settle(); } else kick();
+    };
+    /** Shortest way round to a case. */
+    const goTo = (i: number) => { const n = list.length; let d = i - Math.round(target); if (loops()) d = mod(d + n / 2, n) - n / 2; go(Math.round(target) + d); };
+
+    // ----- moving by itself -----
+    let clock = 0, last = 0, playing = !calm, holdUntil = 0, seen = false;
+    const hold = (ms: number) => { holdUntil = Math.max(holdUntil, performance.now() + ms); };
+    const beat = (now: number) => {
+      const dt = Math.min(100, now - last); last = now;
+      const keyFocus = !!stage.querySelector(':focus-visible') || stage.matches(':focus-visible');
+      if (playing && seen && !document.hidden && !drag && list.length > 1 && now > holdUntil && !keyFocus) clock += dt;
+      if (clock > DWELL) { clock = 0; go(!loops() && index() === list.length - 1 ? 0 : Math.round(target) + 1); }
+      ticks[all.indexOf(list[index()])]?.style.setProperty('--p', String(clock / DWELL));
+      if (seen) requestAnimationFrame(beat);
+    };
+    const setPlay = (on: boolean) => { playing = on; holdUntil = 0; root.classList.toggle('paused', !on); playBtn.setAttribute('aria-label', on ? playBtn.dataset.pause! : playBtn.dataset.play!); };
+    playBtn.addEventListener('click', () => setPlay(!playing));
+    // Reading with the mouse moving waits a little; playing with a figure waits longer.
+    stage.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && (e.target as Element).closest('.pn.on')) hold(2500); });
+    const touched = (e: Event) => { if (e.isTrusted && (e.target as Element).closest?.('.pn.on .fig')) { stopDemo(); hold(20000); } };
+    ['pointerdown', 'keydown', 'input'].forEach((k) => stage.addEventListener(k, touched, true));
+
+    // ----- drag, swipe, wheel, keys, buttons -----
+    let drag: { x: number; y: number; from: number; id: number; moved: boolean; lx: number; lt: number; v: number } | null = null;
+    let justDragged = false;
+    const span = () => (W + N) / 2 + G;
+    stage.addEventListener('pointerdown', (e) => {
+      justDragged = false;
+      if (e.button || (e.target as Element).closest('input')) return;
+      drag = { x: e.clientX, y: e.clientY, from: pos, id: e.pointerId, moved: false, lx: e.clientX, lt: e.timeStamp, v: 0 };
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved) {
+        if (Math.abs(dx) < 8) return;
+        drag.moved = true; stage.setPointerCapture(e.pointerId); stage.classList.add('dragging'); stopDemo(); hideTip();
+        ensure(list[mod(index() + 1, list.length)]); ensure(list[mod(index() - 1, list.length)]);
+      }
+      const dt = Math.max(1, e.timeStamp - drag.lt);
+      drag.v = 0.7 * drag.v + 0.3 * ((e.clientX - drag.lx) / dt); drag.lx = e.clientX; drag.lt = e.timeStamp;
+      pos = drag.from - dx / span();
+      if (!loops()) { const m = list.length - 1; pos = pos < 0 ? pos * 0.35 : pos > m ? m + (pos - m) * 0.35 : pos; }
+      kick();
+    });
+    const drop = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag; drag = null; stage.classList.remove('dragging');
+      if (!d.moved) return;
+      justDragged = true;
+      const start = Math.round(d.from), aim = pos - (d.v * 180) / span();
+      const to = Math.abs(aim - d.from) > 0.18 && Math.round(aim) === start ? start + Math.sign(aim - d.from) : Math.round(aim);
+      go(to);
+    };
+    stage.addEventListener('pointerup', drop); stage.addEventListener('pointercancel', drop);
+    stage.addEventListener('dragstart', (e) => e.preventDefault());
+    stage.addEventListener('click', (e) => {
+      if (justDragged) { e.preventDefault(); e.stopPropagation(); justDragged = false; return; }
+      const p = (e.target as Element).closest<HTMLElement>('.poster')?.closest<HTMLElement>('.pn');
+      if (p) goTo(list.indexOf(p));
+    }, true);
+    let swipe = 0, quiet = 0;
+    stage.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault(); clearTimeout(quiet);
+      quiet = window.setTimeout(() => { swipe = 0; }, 160);
+      if (swipe === Infinity) return;
+      swipe += e.deltaX;
+      if (Math.abs(swipe) > 60) { go(Math.round(target) + Math.sign(swipe)); swipe = Infinity; }
+    }, { passive: false });
+    const move = (by: number) => go(!loops() ? mod(index() + by, list.length) : Math.round(target) + by);
+    root.querySelector('.prev')!.addEventListener('click', () => move(-1));
+    root.querySelector('.next')!.addEventListener('click', () => move(1));
+    ticks.forEach((b, i) => b.addEventListener('click', () => goTo(list.indexOf(all[i]))));
+    stage.addEventListener('keydown', (e) => {
+      if ((e.target as Element).matches('input')) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); move(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
+    });
+
+    // ----- filters (by problem here, by tool from the tools section) -----
+    const apply = (filter: string, label = '') => {
+      const [type, val] = filter.split(':');
+      const keep = (p: HTMLElement) => (type === 'kind' ? p.dataset.kinds! : type === 'tool' ? p.dataset.tools! : '').split(' ').includes(val);
+      list = type === 'all' ? all.slice() : all.filter(keep);
+      all.forEach((p, i) => { p.hidden = ticks[i].hidden = !list.includes(p); });
+      filters.forEach((b) => { const on = b === toolFlt ? type === 'tool' : b.dataset.filter === filter; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+      toolFlt.hidden = type !== 'tool';
+      if (type === 'tool') toolFlt.querySelector('span')!.textContent = `${toolFlt.parentElement!.dataset.toolLabel}${label}`;
+      root.classList.toggle('single', list.length < 2);
+      active = null; go(0, true);
+      stage.classList.remove('deal'); void stage.offsetWidth; stage.classList.add('deal');
+    };
+    filters.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter!)));
+    document.querySelectorAll<HTMLElement>('.tool').forEach((b) => b.addEventListener('click', () => {
+      apply('tool:' + b.dataset.tool, b.dataset.name);
+      document.getElementById('projects')!.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    }));
+
+    // ----- start -----
+    let width = 0;
+    const layout = () => {
+      if (stage.clientWidth === width) return;
+      width = stage.clientWidth; measure(); figs.clear(); active = null;
+      ensure(list[index()]); place(); settle(); mark();
+    };
+    let rs = 0;
+    window.addEventListener('resize', () => { clearTimeout(rs); rs = window.setTimeout(layout, 120); });
+    if (calm) setPlay(false);
+    const start = async () => {
+      // Case typefaces load only when the stage is close; figures wait for them so labels measure right.
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = root.dataset.fonts!;
+      document.head.appendChild(css);
+      layout();
+    };
+    new IntersectionObserver((es, o) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); start(); } }, { rootMargin: '900px' }).observe(stage);
+    new IntersectionObserver(([e]) => {
+      const was = seen; seen = e.isIntersecting;
+      if (seen && !was) { last = performance.now(); requestAnimationFrame(beat); if (active) { const p = active; active = null; figs.get(p)?.reset?.(); settle(); } }
+      if (!seen) stopDemo();
+    }, { threshold: 0.45 }).observe(stage);
+  }
+</script>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-bottom: 20px; }
+  .flt { font: inherit; font-size: .95rem; color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; padding: 6px 0; cursor: pointer; transition: color .15s, border-color .15s; }
+  .flt sup { font-size: .68em; margin-left: 3px; color: var(--faint); font-variant-numeric: tabular-nums; line-height: 0; }
+  .flt:hover { color: var(--text); }
+  .flt.on { color: var(--text); border-color: var(--accent); }
+  .flt[hidden] { display: none; }
+
+  .stage { --H: 452px; position: relative; height: var(--H); overflow: hidden; touch-action: pan-y; cursor: grab; outline-offset: -2px; user-select: none; -webkit-user-select: none; }
+  .stage.dragging { cursor: grabbing; }
+  .stage.dragging * { pointer-events: none; }
+  .pn { position: absolute; left: 50%; top: 0; height: 100%; width: 190px; overflow: hidden; border-radius: 14px; background: var(--paper); color: var(--ink); contain: strict; will-change: transform, width; }
+  .pn[hidden] { display: none; }
+  .stage.deal .pn { animation: deal .45s var(--ease); }
+  @keyframes deal { from { opacity: 0; } }
+
+  .full { position: absolute; top: 0; left: 50%; width: var(--W); height: 100%; transform: translateX(-50%); display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
+  .flip .full { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); }
+  .flip .fig-side { order: 2; }
+  .fig-side { background: var(--fig); color: var(--fig-ink); padding: 22px 26px 20px; min-width: 0; }
+  .txt { padding: 26px 32px 24px; display: flex; flex-direction: column; min-width: 0; }
+  .txt p { margin: 0 0 10px; font-size: .92rem; line-height: 1.5; color: var(--soft); text-wrap: pretty; }
+  .txt .field { margin-bottom: 6px; font-size: .86rem; }
+  .txt h3 { font-family: var(--face); font-weight: var(--fw); font-size: calc(1.72rem * var(--fs)); line-height: 1.08; letter-spacing: -.01em; margin-bottom: 14px; text-wrap: balance; }
+  .txt h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .txt .res { color: var(--ink); font-size: 1.04rem; font-weight: 500; line-height: 1.42; margin-bottom: 14px; }
+  .acts { margin-top: auto; padding-top: 6px; display: flex; align-items: center; gap: 22px; }
+  .acts a { font-weight: 600; font-size: .95rem; }
+  .go { background: var(--pop); color: var(--pop-ink); padding: 10px 18px; border-radius: 8px; transition: transform .15s var(--ease); }
+  .go:hover { transform: translateY(-2px); }
+  .try { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .try:hover { text-decoration-thickness: 2px; }
+  .pn :focus-visible { outline-color: currentColor; }
+
+  .poster { position: absolute; inset: 0; width: 100%; padding: 24px max(20px, calc(50% - var(--N) / 2 + 20px)); border: 0; background: var(--pbg); color: var(--pink); font: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; opacity: var(--q, 1); }
+  .pn.on .poster { pointer-events: none; }
+  .p-name { font-family: var(--face); font-weight: var(--fw); font-size: calc(1.16rem * var(--fs)); line-height: 1.15; }
+  .p-num { font-family: var(--face); font-weight: var(--fw); font-size: calc(3.5rem * var(--fs)); line-height: .95; letter-spacing: -.03em; font-variant-numeric: lining-nums; margin-top: auto; white-space: nowrap; transition: transform .25s var(--ease); transform-origin: 0 100%; }
+  .p-note { font-size: .88rem; line-height: 1.35; margin-top: 10px; min-height: 4.1em; }
+  .poster:hover .p-num { transform: scale(1.06); }
+
+  .rail { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+  .rb { flex: none; width: 40px; height: 40px; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; display: grid; place-items: center; transition: color .15s, background .15s; }
+  .rb:hover { color: var(--text); background: var(--surface-2); }
+  .rb svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .play .i-play { display: none; }
+  .paused .play .i-play { display: block; }
+  .paused .play .i-pause { display: none; }
+  .line { flex: 1; display: flex; gap: 6px; min-width: 0; }
+  .line button { flex: 1; min-width: 0; border: 0; background: none; padding: 10px 0 4px; cursor: pointer; text-align: left; font: inherit; color: var(--faint); }
+  .line button[hidden] { display: none; }
+  .line i { display: block; height: 3px; border-radius: 2px; background: var(--border); overflow: hidden; transition: background .15s; }
+  .line u { display: block; height: 100%; background: var(--c); transform-origin: 0 50%; transform: scaleX(0); }
+  .line .on u { transform: scaleX(max(.06, var(--p, 0))); }
+  .paused .line .on u { transform: none; }
+  .line button:hover i { background: var(--c); }
+  .line span { display: block; margin-top: 7px; font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .15s; }
+  .line button:hover span, .line .on span { color: var(--text); }
+  .single .line, .single .rb { visibility: hidden; }
+
+  @media (max-height: 720px) and (min-width: 860px) { .stage { --H: 434px; } .filters { margin-bottom: 12px; } .rail { margin-top: 8px; } .fig-side { padding-block: 18px 16px; } .txt { padding-block: 22px 18px; } }
+  @media (max-width: 1199px) { .txt { padding: 22px 24px 20px; } .txt h3 { font-size: calc(1.5rem * var(--fs)); } .fig-side { padding: 20px; } }
+  @media (max-width: 859px) {
+    .stage { --H: 728px; }
+    .full, .flip .full { grid-template-columns: minmax(0, 1fr); grid-template-rows: 374px minmax(0, 1fr); }
+    .flip .fig-side { order: 0; }
+    .fig-side { padding: 16px 18px 14px; }
+    .txt { padding: 18px 18px 16px; }
+    .txt h3 { font-size: calc(1.36rem * var(--fs)); margin-bottom: 10px; }
+    .txt .res { font-size: .96rem; margin-bottom: 10px; }
+    .txt .how { display: none; }
+    .txt p { font-size: .88rem; }
+    .poster { padding: 20px max(14px, calc(50% - var(--N) / 2 + 14px)); }
+    .p-num { font-size: calc(2.4rem * var(--fs)); }
+    .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .flt { white-space: nowrap; flex: none; }
+    .line span { display: none; }
+    .line { gap: 4px; }
+    .line button { padding: 16px 0; }
+  }
+  :global(html:not(.js)) .stage { height: auto; overflow: visible; }
+  :global(html:not(.js)) .pn { position: static; width: auto; height: auto; contain: none; margin: 0 24px 14px; }
+  :global(html:not(.js)) .full { position: static; transform: none; width: auto; opacity: 1; visibility: visible; display: block; }
+  :global(html:not(.js)) :is(.fig-side, .poster, .rail, .filters) { display: none; }
+</style>

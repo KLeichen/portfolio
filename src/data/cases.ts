@@ -1,6 +1,6 @@
 // Recruiter-facing summary of each case: the order on the home page, the problem
 // types used by the filter chips, which highlight leads, and the short brief shown
-// in the carousel and in the "In short" box on each case page.
+// on the home stage and in the "In short" box on each case page.
 import type { Lang } from '../i18n/ui';
 
 type L = Record<Lang, string>;

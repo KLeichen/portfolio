@@ -2,13 +2,16 @@
 import { getCollection } from 'astro:content';
 import { t, contact, projectPath, type Lang } from '../i18n/ui';
 import { themes, fallbackTheme, heroMetrics, process, processFns, toolGroups, career, copy } from '../data/showcase';
+import { kinds, caseInfo, byRank } from '../data/cases';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const c = copy[lang];
 
-const projects = (await getCollection('projects', (p) => p.data.lang === lang))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const projects = byRank((await getCollection('projects', (p) => p.data.lang === lang))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()));
+const kindCounts = kinds.map((k) => ({ ...k, n: projects.filter((p) => caseInfo(p.data.page)?.kinds.includes(k.id)).length })).filter((k) => k.n);
+const lead = (p: (typeof projects)[number]) => p.data.highlights[caseInfo(p.data.page)?.lead ?? 0] ?? p.data.highlights[0];
 const byPage = new Map(projects.map((p) => [p.data.page, p]));
 const theme = (page: string) => themes[page] ?? fallbackTheme;
 const metrics = heroMetrics.filter((m) => byPage.has(m.page));
@@ -21,6 +24,7 @@ const usedBy = (tool: string) => projects.filter((p) => p.data.tools.some((x) =>
 const heatRows = [...allTools.values()]
   .map((tool) => ({ tool, cases: usedBy(tool) }))
   .sort((a, b) => b.cases.length - a.cases.length || a.tool.localeCompare(b.tool));
+const toolKey = (tool: string) => norm(tool).replace(/[^a-z0-9]+/g, '-');
 const alsoUse = toolGroups.flatMap((g) => g.tools).filter((tool) => !allTools.has(norm(tool)));
 
 // Gantt: Jan 2024 to the build month.
@@ -40,6 +44,10 @@ const icon = {
   download: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
   github: '<path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
   chat: '<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/>',
+  left: '<path d="M15 6l-6 6 6 6"/>',
+  right: '<path d="M9 6l6 6-6 6"/>',
+  play: '<path d="M7 5l12 7-12 7z"/>',
+  ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
 };
 const svg = (d: string, size = 18) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -75,6 +83,9 @@ kevin.<span class="fn">summary</span>()</code></pre>
             <a class="btn btn-primary" href="#contact">{c.mainAction} <Fragment set:html={svg(icon.arrow)} /></a>
             <a class="btn btn-ghost" href={cvHref} download>{t(lang, 'hero.cv')} <Fragment set:html={svg(icon.download)} /></a>
           </div>
+          <dl class="quick">
+            {c.quick.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
         </div>
       </div>
     </div>
@@ -117,58 +128,98 @@ kevin.<span class="fn">summary</span>()</code></pre>
   </div>
 </section>
 
-<!-- ===== Cases as a dataframe ===== -->
+<!-- ===== Cases: filter chips + carousel ===== -->
 <section id="projects" class="alt">
   <div class="container">
     <header class="sec">
       <span class="prompt">In&nbsp;[2]:</span>
-      <code class="sec-code">cases.<span class="fn">sort_values</span>(<span class="str">"date"</span>, ascending=<span class="kw">False</span>)</code>
+      <code class="sec-code">cases.<span class="fn">sort_values</span>(<span class="str">"impact"</span>, ascending=<span class="kw">False</span>)</code>
       <h2>{c.casesTitle(projects.length)}</h2>
       <p>{c.casesSub}</p>
     </header>
 
-    <div class="df-wrap">
-      <div class="df" role="table">
-        <div class="df-head" role="row">
-          <span role="columnheader" class="idx"></span>
-          {c.cols.map((col) => <span role="columnheader">{col}</span>)}
-        </div>
+    <div class="filters" role="group" aria-label={c.filterLabel} data-tool-label={c.toolLabel}>
+      <button type="button" class="fchip on" data-filter="all" aria-pressed="true">{c.all} <span>{projects.length}</span></button>
+      {kindCounts.map((k) => <button type="button" class="fchip" data-filter={`kind:${k.id}`} aria-pressed="false">{k.label[lang]} <span>{k.n}</span></button>)}
+      <button type="button" class="fchip tool-chip" data-filter="" aria-pressed="true" hidden><span class="tc-name"></span> <b aria-hidden="true">×</b></button>
+    </div>
+
+    <div class="car" data-car>
+      <div class="car-track" tabindex="0" aria-roledescription="carousel" aria-label={c.casesTitle(projects.length)}>
         {projects.map((p, i) => {
           const th = theme(p.data.page);
-          const h = p.data.highlights[0];
+          const info = caseInfo(p.data.page);
+          const h = lead(p);
+          const tools = p.data.tools.map(toolKey).join(' ');
           return (
-            <a class:list={['df-row', { on: i === 0 }]} role="row" href={projectPath(lang, p.data.page)} data-i={i} style={`--c:${th.accent}`}>
-              <span role="cell" class="idx">{i}</span>
-              <span role="cell" class="df-case">{p.data.title}</span>
-              <span role="cell" class="df-field">{th.field[lang]}</span>
-              <span role="cell" class="df-method">{th.method[lang]}</span>
-              <span role="cell" class="df-result">{h && <b>{h.value}</b>}</span>
-            </a>
+            <article class="slide" data-i={i} data-kinds={info?.kinds.join(' ') ?? ''} data-tools={tools}
+              style={`--c:${th.accent};--paper:${th.paper}`} aria-roledescription="slide" aria-label={`${i + 1} / ${projects.length}: ${p.data.title}`}>
+              <a class="sl-cover" href={projectPath(lang, p.data.page)} tabindex="-1" aria-hidden="true">
+                <img src={p.data.cover} alt="" loading={i < 2 ? 'eager' : 'lazy'} />
+              </a>
+              <div class="sl-body">
+                <p class="sl-meta">{th.field[lang]} · {th.method[lang]}</p>
+                <h3><a href={projectPath(lang, p.data.page)}>{p.data.title}</a></h3>
+                {info ? (
+                  <dl class="brief">
+                    <div><dt>{c.brief.problem}</dt><dd>{info.problem[lang]}</dd></div>
+                    <div><dt>{c.brief.approach}</dt><dd>{info.approach[lang]}</dd></div>
+                    <div><dt>{c.brief.result}</dt><dd>{info.result[lang]}</dd></div>
+                  </dl>
+                ) : <p class="sl-sum">{p.data.summary}</p>}
+                {h && <p class="headline"><b>{h.value}</b><span>{h.label}</span></p>}
+                <div class="sl-foot">
+                  <div class="chips">{p.data.tools.slice(0, 5).map((tool) => <span class="chip">{tool}</span>)}</div>
+                  <div class="sl-btns">
+                    {p.data.embed && <a class="btn btn-ghost sm" href={projectPath(lang, p.data.page) + '#demo'}><Fragment set:html={svg(icon.play, 14)} /> {c.tryTool}</a>}
+                    <a class="btn btn-case sm" href={projectPath(lang, p.data.page)}>{c.open} <Fragment set:html={svg(icon.arrow, 16)} /></a>
+                  </div>
+                </div>
+              </div>
+            </article>
           );
         })}
       </div>
+      <div class="car-nav">
+        <button type="button" class="car-btn prev" aria-label={c.prev}><Fragment set:html={svg(icon.left, 20)} /></button>
+        <div class="pills" role="tablist" aria-label={c.casesTitle(projects.length)}>
+          {projects.map((p, i) => (
+            <button type="button" class:list={['pill', { on: i === 0 }]} data-i={i} role="tab" aria-selected={i === 0 ? 'true' : 'false'} style={`--c:${theme(p.data.page).accent}`} title={p.data.title}>
+              <i></i>{theme(p.data.page).short[lang]}
+            </button>
+          ))}
+        </div>
+        <span class="car-count" aria-live="polite"><b>1</b> / <span>{projects.length}</span></span>
+        <button type="button" class="car-btn next" aria-label={c.next}><Fragment set:html={svg(icon.right, 20)} /></button>
+      </div>
+    </div>
+  </div>
+</section>
 
-      <div class="previews">
-        {projects.map((p, i) => {
-          const th = theme(p.data.page);
-          return (
-            <a class:list={['pv', { on: i === 0 }]} data-i={i} href={projectPath(lang, p.data.page)} style={`--c:${th.accent};--paper:${th.paper}`}>
-              <div class="pv-cover"><img src={p.data.cover} alt="" loading={i === 0 ? 'eager' : 'lazy'} /></div>
-              <div class="pv-body">
-                <p class="pv-meta">{th.field[lang]} · {th.method[lang]}{p.data.embed && <> · <span>{c.tool}</span></>}</p>
-                <h3>{p.data.title}</h3>
-                <p class="pv-sum">{p.data.summary}</p>
-                <dl class="kpis">
-                  {p.data.highlights.slice(0, 3).map((h) => <div><dt>{h.value}</dt><dd>{h.label}</dd></div>)}
-                </dl>
-                <div class="pv-foot">
-                  <div class="chips">{p.data.tools.slice(0, 5).map((tool) => <span class="chip">{tool}</span>)}</div>
-                  <span class="go">{c.open} <Fragment set:html={svg(icon.arrow)} /></span>
-                </div>
-              </div>
-            </a>
-          );
-        })}
+<!-- ===== Also built: the CRM (#9) ===== -->
+<section id="crm">
+  <div class="container">
+    <header class="sec">
+      <span class="prompt">In&nbsp;[3]:</span>
+      <code class="sec-code">kevin.<span class="fn">also_built</span>()</code>
+      <h2>{c.crm.title}</h2>
+      <p>{c.crm.sub}</p>
+    </header>
+    <div class="crm-card">
+      <a class="crm-shot" href="/demos/crm/" target="_blank" rel="noopener" aria-label={c.crm.open}>
+        <img src="/demos/crm-preview.png" alt={c.crm.alt} width="1440" height="866" loading="lazy" />
+        <span class="crm-live">{c.crm.live}</span>
+      </a>
+      <div class="crm-body">
+        <p class="sl-meta">{c.crm.kind}</p>
+        <h3>Nexo CRM</h3>
+        <p class="crm-desc">{c.crm.desc}</p>
+        <ul class="crm-feats">{c.crm.feats.map((f) => <li>{f}</li>)}</ul>
+        <div class="chips">{['HTML', 'CSS', 'JavaScript', 'SVG', 'localStorage'].map((x) => <span class="chip">{x}</span>)}</div>
+        <div class="crm-btns">
+          <a class="btn btn-primary" href="/demos/crm/" target="_blank" rel="noopener">{c.crm.open} <Fragment set:html={svg(icon.ext, 16)} /></a>
+          <span class="crm-note">{c.crm.note}</span>
+        </div>
       </div>
     </div>
   </div>
@@ -178,7 +229,7 @@ kevin.<span class="fn">summary</span>()</code></pre>
 <section id="services">
   <div class="container">
     <header class="sec">
-      <span class="prompt">In&nbsp;[3]:</span>
+      <span class="prompt">In&nbsp;[4]:</span>
       <code class="sec-code">pipeline.<span class="fn">run</span>(raw_data)</code>
       <h2>{c.processTitle}</h2>
       <p>{c.processSub}</p>
@@ -196,48 +247,29 @@ kevin.<span class="fn">summary</span>()</code></pre>
   </div>
 </section>
 
-<!-- ===== Tools heatmap ===== -->
+<!-- ===== Tools: compact counts, click to filter the cases (#7) ===== -->
 <section class="alt" id="tools">
   <div class="container">
     <header class="sec">
-      <span class="prompt">In&nbsp;[4]:</span>
-      <code class="sec-code">pd.<span class="fn">crosstab</span>(tools, cases)</code>
+      <span class="prompt">In&nbsp;[5]:</span>
+      <code class="sec-code">tools.<span class="fn">value_counts</span>()</code>
       <h2>{c.heatTitle}</h2>
       <p>{c.heatSub}</p>
     </header>
-    <div class="heat-wrap">
-      <table class="heat">
-        <thead>
-          <tr>
-            <th></th>
-            {projects.map((p) => <th style={`--c:${theme(p.data.page).accent}`}>{theme(p.data.page).short[lang]}</th>)}
-            <th class="tot">{c.heatTotal}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {heatRows.map((r) => (
-            <tr>
-              <th><span class="tool-name">{iconFor(r.tool) && <img class="tool-ic" src={iconFor(r.tool)} alt="" width="18" height="18" />}{r.tool}</span></th>
-              {projects.map((p) => {
-                const on = r.cases.includes(p);
-                return (
-                  <td class:list={['cell', { on }]} style={`--c:${theme(p.data.page).accent}`} tabindex={on ? 0 : undefined}
-                    data-tip={on ? c.heatUsed(r.tool, p.data.title) : undefined}>
-                    {on ? '1' : '0'}
-                  </td>
-                );
-              })}
-              <td class="tot"><span class="bar" style={`--w:${(r.cases.length / projects.length) * 100}%`}></span>{r.cases.length}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {alsoUse.length > 0 && (
-        <p class="also"><span>{c.heatAlso}</span>
-          {alsoUse.map((tool) => <span class="also-tool">{iconFor(tool) && <img class="tool-ic" src={iconFor(tool)} alt="" width="16" height="16" />}{tool}</span>)}
-        </p>
-      )}
+    <div class="tools">
+      {heatRows.map((r) => (
+        <button type="button" class="tool" data-tool={toolKey(r.tool)} data-name={r.tool}
+          title={c.heatUsed(r.tool, r.cases.length)} style={`--w:${(r.cases.length / projects.length) * 100}%`}>
+          <span class="tool-name">{iconFor(r.tool) ? <img class="tool-ic" src={iconFor(r.tool)} alt="" width="18" height="18" /> : <span class="tool-ic none" aria-hidden="true">{r.tool.slice(0, 2)}</span>}{r.tool}</span>
+          <span class="tool-n"><span class="bar"></span><b>{r.cases.length}</b></span>
+        </button>
+      ))}
     </div>
+    {alsoUse.length > 0 && (
+      <p class="also"><span>{c.heatAlso}</span>
+        {alsoUse.map((tool) => <span class="also-tool">{iconFor(tool) && <img class="tool-ic" src={iconFor(tool)} alt="" width="16" height="16" />}{tool}</span>)}
+      </p>
+    )}
   </div>
 </section>
 
@@ -249,7 +281,7 @@ kevin.<span class="fn">summary</span>()</code></pre>
     </div>
     <div class="about-copy">
       <header class="sec">
-        <span class="prompt">In&nbsp;[5]:</span>
+        <span class="prompt">In&nbsp;[6]:</span>
         <code class="sec-code">kevin.<span class="fn">describe</span>()</code>
         <h2>{c.aboutTitle}</h2>
       </header>
@@ -295,7 +327,7 @@ kevin.<span class="fn">summary</span>()</code></pre>
   <div class="container contact-grid">
     <div>
       <header class="sec">
-        <span class="prompt">In&nbsp;[6]:</span>
+        <span class="prompt">In&nbsp;[7]:</span>
         <code class="sec-code">kevin.<span class="fn">contact</span>()</code>
         <h2>{c.contactTitle}</h2>
         <p>{c.contactSub}</p>
@@ -367,17 +399,69 @@ kevin.<span class="fn">summary</span>()</code></pre>
     chart.addEventListener('mouseleave', () => chart.classList.remove('focus'));
   }
 
-  // Cases dataframe: hovering a row swaps the preview card.
-  const rows = [...document.querySelectorAll<HTMLElement>('.df-row')];
-  const pvs = [...document.querySelectorAll<HTMLElement>('.pv')];
-  const pick = (i: string) => {
-    rows.forEach((r) => r.classList.toggle('on', r.dataset.i === i));
-    pvs.forEach((p) => p.classList.toggle('on', p.dataset.i === i));
-  };
-  rows.forEach((r) => {
-    r.addEventListener('mouseenter', () => pick(r.dataset.i!));
-    r.addEventListener('focus', () => pick(r.dataset.i!));
-  });
+  // Cases carousel: native horizontal scroll with snap (swipe on phones), arrows, pills and keys.
+  const car = document.querySelector<HTMLElement>('[data-car]');
+  if (car) {
+    const track = car.querySelector<HTMLElement>('.car-track')!;
+    const slides = [...car.querySelectorAll<HTMLElement>('.slide')];
+    const pills = [...car.querySelectorAll<HTMLElement>('.pill')];
+    const count = car.querySelector<HTMLElement>('.car-count')!;
+    const chips = [...document.querySelectorAll<HTMLElement>('.fchip')];
+    const toolChip = document.querySelector<HTMLElement>('.tool-chip')!;
+    const visible = () => slides.filter((s) => !s.hidden);
+    let cur = 0;
+    const mark = (i: number) => {
+      cur = i;
+      const vis = visible();
+      pills.forEach((p) => { const on = p.dataset.i === vis[i]?.dataset.i; p.classList.toggle('on', on); p.setAttribute('aria-selected', String(on)); });
+      count.innerHTML = `<b>${vis.length ? i + 1 : 0}</b> / <span>${vis.length}</span>`;
+      car.querySelector<HTMLButtonElement>('.prev')!.disabled = i <= 0;
+      car.querySelector<HTMLButtonElement>('.next')!.disabled = i >= vis.length - 1;
+    };
+    const go = (i: number, smooth = true) => {
+      const vis = visible();
+      i = Math.max(0, Math.min(vis.length - 1, i));
+      if (!vis[i]) return;
+      track.scrollTo({ left: vis[i].offsetLeft - track.offsetLeft, behavior: smooth ? 'smooth' : 'auto' });
+      mark(i);
+    };
+    let raf = 0;
+    track.addEventListener('scroll', () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const vis = visible();
+        const x = track.scrollLeft;
+        let best = 0;
+        vis.forEach((s, i) => { if (Math.abs(s.offsetLeft - track.offsetLeft - x) < Math.abs(vis[best].offsetLeft - track.offsetLeft - x)) best = i; });
+        if (best !== cur) mark(best);
+      });
+    }, { passive: true });
+    car.querySelector('.prev')!.addEventListener('click', () => go(cur - 1));
+    car.querySelector('.next')!.addEventListener('click', () => go(cur + 1));
+    pills.forEach((p) => p.addEventListener('click', () => go(visible().findIndex((s) => s.dataset.i === p.dataset.i))));
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+    });
+    const apply = (filter: string, label?: string) => {
+      const [type, val] = filter.split(':');
+      slides.forEach((s) => {
+        s.hidden = type === 'kind' ? !s.dataset.kinds!.split(' ').includes(val) : type === 'tool' ? !s.dataset.tools!.split(' ').includes(val) : false;
+      });
+      pills.forEach((p) => { p.hidden = slides[+p.dataset.i!].hidden; });
+      chips.forEach((ch) => { const on = ch.dataset.filter === filter || (ch === toolChip && type === 'tool'); ch.classList.toggle('on', on); ch.setAttribute('aria-pressed', String(on)); });
+      toolChip.hidden = type !== 'tool';
+      if (type === 'tool' && label) toolChip.querySelector('.tc-name')!.textContent = `${toolChip.closest('.filters')!.getAttribute('data-tool-label') ?? ''}${label}`;
+      go(0, false);
+    };
+    chips.forEach((ch) => ch.addEventListener('click', () => apply(ch === toolChip ? 'all' : ch.dataset.filter!)));
+    document.querySelectorAll<HTMLElement>('.tool').forEach((b) => b.addEventListener('click', () => {
+      apply('tool:' + b.dataset.tool, b.dataset.name);
+      document.getElementById('projects')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+    window.addEventListener('resize', () => go(cur, false));
+    mark(0);
+  }
 </script>
 
 <style>
@@ -459,44 +543,81 @@ kevin.<span class="fn">summary</span>()</code></pre>
   .sec h2 { font-size: clamp(2rem, 4vw, 3rem); margin-top: 14px; }
   .sec p { color: var(--muted); margin: 12px 0 0; font-size: 1.04rem; }
 
-  /* ---------- Dataframe + preview ---------- */
-  .df-wrap { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; align-items: start; }
-  .df { font-size: .9rem; border: 1px solid var(--border-soft); border-radius: var(--r); overflow: hidden; background: var(--bg); }
-  .df-head, .df-row { display: grid; grid-template-columns: 34px 1.7fr 1fr 1fr .7fr; gap: 12px; padding: 12px 14px; align-items: center; }
-  .df-head { font-family: var(--mono); font-size: .74rem; color: var(--muted); background: var(--surface); border-bottom: 1px solid var(--border); font-weight: 600; }
-  .df-row { border-bottom: 1px solid var(--border-soft); position: relative; transition: background .15s; }
-  .df-row:nth-of-type(even) { background: rgba(23, 34, 44, .45); }
-  .df-row::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--c); opacity: 0; transition: opacity .2s; }
-  .df-row.on { background: var(--surface-2); }
-  .df-row.on::before { opacity: 1; }
-  .idx { font-family: var(--mono); color: var(--faint); font-weight: 600; }
-  .df-case { font-weight: 600; }
-  .df-row.on .df-case { color: var(--c); }
-  .df-field, .df-method { color: var(--muted); font-size: .84rem; }
-  .df-result b { font-family: var(--mono); color: var(--c); font-weight: 600; display: block; font-size: 1rem; }
-  .df-result span { color: var(--faint); font-size: .74rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* ---------- Hero quick view ---------- */
+  .quick { display: grid; gap: 6px; margin: 24px 0 0; padding-top: 16px; border-top: 1px solid var(--border-soft); max-width: 36em; }
+  .quick div { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: baseline; }
+  .quick dt { font-family: var(--mono); font-size: .74rem; color: var(--faint); }
+  .quick dd { margin: 0; font-size: .92rem; color: var(--text); }
 
-  .previews { display: grid; position: sticky; top: 84px; }
-  .pv { grid-area: 1 / 1; display: flex; flex-direction: column; background: var(--surface); border: 1px solid color-mix(in srgb, var(--c) 40%, var(--border-soft)); border-radius: var(--r); overflow: hidden; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .25s, transform .25s, visibility 0s .25s; }
-  .pv.on { opacity: 1; visibility: visible; transform: none; transition: opacity .25s, transform .18s var(--ease), border-color .14s; }
-  .pv.on:hover { transform: translateY(-2px); border-color: var(--c); box-shadow: 0 10px 24px rgba(0, 0, 0, .1); }
-  .pv-cover { background: var(--paper); padding: 16px; height: 210px; overflow: hidden; }
-  .pv-cover img { height: 100%; width: 100%; object-fit: contain; transition: transform .6s var(--ease); }
-  .pv:hover .pv-cover img { transform: scale(1.03); }
-  .pv-body { padding: 20px 22px 22px; }
-  .pv-meta { margin: 0 0 8px; font-family: var(--mono); font-size: .72rem; color: var(--c); }
-  .pv-meta span { color: var(--muted); }
-  .pv h3 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.01em; }
-  .pv-sum { color: var(--muted); font-size: .9rem; margin: 8px 0 14px; }
-  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 16px; padding: 12px 0; border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); }
-  .kpis dt { font-family: var(--mono); font-size: 1.15rem; color: var(--c); font-weight: 600; white-space: nowrap; }
-  .kpis dd { margin: 4px 0 0; font-size: .72rem; color: var(--muted); line-height: 1.35; }
-  .pv-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .pv .chip { background: color-mix(in srgb, var(--c) 13%, transparent); color: var(--c); }
-  .go { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; font-size: .9rem; color: var(--c); }
-  .go :global(svg) { transition: transform .14s var(--ease); }
-  .pv:hover .go :global(svg) { transform: translateX(3px); }
+  /* ---------- Filter chips ---------- */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: -12px 0 22px; }
+  .fchip { font: inherit; font-size: .84rem; color: var(--muted); background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 7px 14px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; transition: color .15s, border-color .15s, background .15s; }
+  .fchip span { font-family: var(--mono); font-size: .72rem; color: var(--faint); }
+  .fchip:hover { color: var(--text); border-color: var(--accent); }
+  .fchip.on { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); font-weight: 600; }
+  .fchip.on span { color: var(--accent-ink); opacity: .75; }
+  .fchip[hidden] { display: none; }
+  .tool-chip b { font-weight: 700; }
+
+  /* ---------- Carousel ---------- */
+  .car { position: relative; }
+  .car-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: var(--r); outline: none; gap: 24px; }
+  .car-track::-webkit-scrollbar { display: none; }
+  .car-track:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+  .slide { flex: 0 0 100%; scroll-snap-align: start; display: grid; grid-template-columns: 1fr 1.08fr; min-height: 470px;
+    background: var(--surface); border: 1px solid color-mix(in srgb, var(--c) 45%, var(--border-soft)); border-radius: var(--r); overflow: hidden; }
+  .slide[hidden] { display: none; }
+  .sl-cover { background: var(--paper); padding: 22px; display: grid; place-items: center; overflow: hidden; border-right: 1px solid var(--border-soft); }
+  .sl-cover img { width: 100%; height: 100%; max-height: 430px; object-fit: contain; transition: transform .6s var(--ease); }
+  .sl-cover:hover img { transform: scale(1.025); }
+  .sl-body { padding: 28px 30px 26px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .sl-meta { margin: 0; font-family: var(--mono); font-size: .74rem; color: var(--c); }
+  .sl-body h3 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1.2; }
+  .sl-body h3 a:hover { color: var(--c); }
+  .brief { margin: 0; display: grid; gap: 10px; }
+  .brief div { display: grid; grid-template-columns: 92px 1fr; gap: 12px; }
+  .brief dt { font-family: var(--mono); font-size: .72rem; color: var(--c); padding-top: 3px; }
+  .brief dd { margin: 0; color: #c5d1db; font-size: .93rem; line-height: 1.5; }
+  .sl-sum { color: var(--muted); margin: 0; }
+  .headline { margin: 2px 0 0; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--c) 10%, var(--bg)); border-left: 3px solid var(--c); }
+  .headline b { font-family: var(--mono); font-size: 1.45rem; color: var(--c); white-space: nowrap; font-weight: 600; }
+  .headline span { color: var(--muted); font-size: .86rem; line-height: 1.4; }
+  .sl-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .slide .chip { background: color-mix(in srgb, var(--c) 13%, transparent); color: var(--c); }
+  .sl-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn.sm { padding: 8px 14px; font-size: .86rem; }
+  .btn-case { background: var(--c); color: #0b1116; }
+  .btn-case:hover { background: color-mix(in srgb, var(--c) 85%, #fff); }
+
+  .car-nav { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+  .car-btn { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--text); background: var(--surface); border: 1px solid var(--border); cursor: pointer; transition: border-color .15s, background .15s, opacity .15s; }
+  .car-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  .car-btn:disabled { opacity: .35; cursor: default; }
+  .pills { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .pill { font: inherit; font-size: .76rem; font-family: var(--mono); color: var(--muted); background: transparent; border: 1px solid var(--border-soft); border-radius: 999px; padding: 5px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: color .15s, border-color .15s, background .15s; }
+  .pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); opacity: .6; }
+  .pill:hover { color: var(--text); border-color: var(--c); }
+  .pill.on { color: var(--text); border-color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
+  .pill.on i { opacity: 1; }
+  .pill[hidden] { display: none; }
+  .car-count { flex: none; font-family: var(--mono); font-size: .8rem; color: var(--faint); min-width: 52px; text-align: center; }
+  .car-count b { color: var(--text); }
+
+  /* ---------- CRM ---------- */
+  .crm-card { display: grid; grid-template-columns: 1.25fr 1fr; background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--r); overflow: hidden; }
+  .crm-shot { position: relative; display: block; background: #0f171d; padding: 18px 0 0 18px; overflow: hidden; border-right: 1px solid var(--border-soft); }
+  .crm-shot img { display: block; width: 100%; height: auto; border-radius: 10px 0 0 0; border: 1px solid var(--border); border-right: 0; border-bottom: 0; transition: transform .6s var(--ease); transform-origin: top left; }
+  .crm-shot:hover img { transform: scale(1.02); }
+  .crm-live { position: absolute; left: 30px; bottom: 18px; font-family: var(--mono); font-size: .72rem; color: #0b2826; background: var(--accent); padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+  .crm-body { padding: 28px 30px; display: flex; flex-direction: column; gap: 14px; --c: var(--accent); }
+  .crm-body h3 { font-size: 1.45rem; font-weight: 700; }
+  .crm-desc { margin: 0; color: #c5d1db; font-size: .95rem; }
+  .crm-feats { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
+  .crm-feats li { color: var(--muted); font-size: .88rem; padding-left: 16px; position: relative; }
+  .crm-feats li::before { content: ''; position: absolute; left: 0; top: .6em; width: 6px; height: 6px; border-radius: 2px; background: var(--accent); }
+  .crm-body .chip { background: var(--accent-soft); color: var(--accent); }
+  .crm-btns { margin-top: auto; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .crm-note { font-family: var(--mono); font-size: .72rem; color: var(--faint); }
 
   /* ---------- Pipeline ---------- */
   .pipe { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
@@ -509,27 +630,19 @@ kevin.<span class="fn">summary</span>()</code></pre>
   .node p { color: var(--muted); font-size: .9rem; margin: 0 0 12px; }
   .node-ex { font-family: var(--mono); font-size: .72rem; color: var(--faint); }
 
-  /* ---------- Heatmap ---------- */
-  .heat-wrap { overflow-x: auto; padding-top: 34px; margin-top: -34px; }
-  .heat { border-collapse: separate; border-spacing: 4px; font-size: .86rem; min-width: 560px; }
-  .heat th { font-weight: 500; }
-  .heat thead th { font-family: var(--mono); font-size: .74rem; color: var(--c, var(--muted)); text-align: center; padding: 0 4px 8px; font-weight: 600; }
-  .heat tbody th { text-align: left; padding-right: 12px; color: var(--text); white-space: nowrap; font-family: var(--mono); font-size: .8rem; }
-  .tool-name, .also-tool { display: inline-flex; align-items: center; gap: 8px; }
+  /* ---------- Tools ---------- */
+  .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 8px; }
+  .tool { font: inherit; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--bg); border: 1px solid var(--border-soft); color: var(--text); cursor: pointer; text-align: left; transition: border-color .15s, background .15s; }
+  .tool:hover, .tool:focus-visible { border-color: var(--accent); background: var(--surface); outline: none; }
+  .tool-name, .also-tool { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: .8rem; }
   .tool-ic { width: 18px; height: 18px; padding: 3px; box-sizing: content-box; background: #eef2f5; border-radius: var(--r-sm); object-fit: contain; }
+  .tool-ic.none { display: inline-grid; place-items: center; font-size: .6rem; color: #31404d; font-weight: 700; text-transform: uppercase; }
+  .tool .tool-name { white-space: nowrap; min-width: 0; }
+  .tool-n { flex: none; display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: .78rem; color: var(--muted); }
+  .tool-n .bar { width: 44px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--accent) var(--w), var(--border-soft) var(--w)); }
+  .tool-n b { color: var(--text); min-width: 2ch; text-align: right; }
   .also-tool { margin-left: 14px; color: var(--text); }
   .also-tool .tool-ic { width: 14px; height: 14px; }
-  .cell { width: 96px; height: 34px; border-radius: var(--r-sm); text-align: center; font-family: var(--mono); font-size: .72rem; color: var(--faint); background: var(--bg); position: relative; transition: transform .15s; }
-  .cell.on { background: color-mix(in srgb, var(--c) 78%, #fff); color: #0b1116; font-weight: 600; cursor: default; }
-  .cell.on:hover, .cell.on:focus-visible { transform: scale(1.08); z-index: 2; outline: none; }
-  .cell.on::after {
-    content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translate(-50%, 4px);
-    white-space: nowrap; background: #0b1116; color: var(--text); border: 1px solid var(--border); font-size: .74rem; font-weight: 400;
-    padding: 5px 9px; border-radius: var(--r-sm); opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; font-family: var(--sans);
-  }
-  .cell.on:hover::after, .cell.on:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
-  .tot { font-family: var(--mono); font-size: .76rem; color: var(--muted); width: 120px; padding-left: 10px; text-align: left; }
-  .tot .bar { display: inline-block; height: 8px; width: calc(var(--w) * .7); background: var(--accent); border-radius: 2px; margin-right: 8px; vertical-align: middle; opacity: .8; }
   .also { margin: 20px 0 0; font-family: var(--mono); font-size: .8rem; color: var(--muted); }
   .also span { color: var(--faint); }
 
@@ -572,17 +685,27 @@ kevin.<span class="fn">summary</span>()</code></pre>
 
   @media (max-width: 1020px) {
     .hero-grid, .contact-grid { grid-template-columns: 1fr; }
-    .df-wrap { grid-template-columns: 1fr; }
-    .previews { position: static; }
+    .slide, .crm-card { grid-template-columns: 1fr; }
+    .sl-cover { border-right: 0; border-bottom: 1px solid var(--border-soft); height: 240px; }
+    .sl-cover img { max-height: 200px; }
+    .crm-shot { border-right: 0; border-bottom: 1px solid var(--border-soft); }
     .pipe { grid-template-columns: repeat(2, 1fr); }
     .node:nth-child(2)::after { content: none; }
   }
   @media (max-width: 760px) {
     .hero { padding-top: 32px; }
     .code { font-size: .72rem; }
-    .df-head { display: none; }
-    .df-row { grid-template-columns: 26px 1fr; gap: 4px 10px; }
-    .df-row > :not(.idx) { grid-column: 2; }
+    .quick div { grid-template-columns: 1fr; gap: 0; }
+    .sl-cover { height: 180px; padding: 14px; }
+    .sl-cover img { max-height: 150px; }
+    .sl-body { padding: 20px 18px; }
+    .sl-body h3 { font-size: 1.2rem; }
+    .brief div { grid-template-columns: 1fr; gap: 2px; }
+    .headline b { font-size: 1.15rem; }
+    .crm-body { padding: 22px 18px; }
+    .crm-feats { grid-template-columns: 1fr; }
+    .pills { display: none; }
+    .car-nav { justify-content: space-between; }
     .about-grid { grid-template-columns: 1fr; }
     .portrait { max-width: 260px; }
     .kv { min-width: 0; width: 100%; }
@@ -591,6 +714,5 @@ kevin.<span class="fn">summary</span>()</code></pre>
     .g-row, .g-axis { grid-template-columns: 1fr; gap: 4px; }
     .g-axis > span:first-child { display: none; }
     .frow { grid-template-columns: 1fr; }
-    .kpis dt { font-size: 1rem; white-space: normal; }
   }
 </style>

@@ -64,7 +64,7 @@ window.CRM_I18N = {
 
     // reports
     reports_sub: 'Cómo vienen el equipo y el embudo.', period: 'Período', rep_revenue: 'Ingresos ganados', rep_win: 'Tasa de cierre',
-    rep_avg: 'Ticket promedio', rep_cycle: 'Ciclo de venta', days: 'días', vs_prev: 'vs. período anterior', no_prev: 'Sin período anterior',
+    rep_avg: 'Ticket promedio', rep_cycle: 'Ciclo de venta', days: 'días', vs_prev: 'vs. período anterior', vs_prev_n: 'vs. los {n} meses previos', last_n_months: 'últimos {n} meses', in_progress: 'mes en curso', demo_tag: 'Demo', demo_txt: 'Datos de ejemplo: probá todo, se guarda solo en tu navegador.', demo_reset: 'Reiniciar datos', demo_back: '← Volver al portafolio', in_progress_tip: 'Mes en curso', no_prev: 'Sin período anterior',
     help_rep_avg: 'Ingresos ganados ÷ cantidad de negocios ganados.', help_rep_cycle: 'Días promedio entre la creación y el cierre de los negocios ganados.',
     help_rep_win: 'Ganados ÷ cerrados (ganados + perdidos) en el período.', help_rep_revenue: 'Negocios ganados con fecha de cierre dentro del período.',
     rev_by_owner: 'Ingresos por mes y responsable', toggle_series: 'Click en un nombre para mostrarlo u ocultarlo.',
@@ -166,7 +166,7 @@ window.CRM_I18N = {
     demo: 'Demo', more: 'more', rescheduled: 'Rescheduled to', click_day: 'Drag events to reschedule them, or click an empty day to create one.',
 
     reports_sub: 'How the team and the funnel are doing.', period: 'Period', rep_revenue: 'Won revenue', rep_win: 'Win rate',
-    rep_avg: 'Average deal', rep_cycle: 'Sales cycle', days: 'days', vs_prev: 'vs. previous period', no_prev: 'No previous period',
+    rep_avg: 'Average deal', rep_cycle: 'Sales cycle', days: 'days', vs_prev: 'vs. previous period', vs_prev_n: 'vs. the previous {n} months', last_n_months: 'last {n} months', in_progress: 'month in progress', demo_tag: 'Demo', demo_txt: 'Sample data: try anything, it only saves in your browser.', demo_reset: 'Reset data', demo_back: '← Back to portfolio', in_progress_tip: 'Month in progress', no_prev: 'No previous period',
     help_rep_avg: 'Won revenue ÷ number of won deals.', help_rep_cycle: 'Average days from creation to close for won deals.',
     help_rep_win: 'Won ÷ closed (won + lost) in the period.', help_rep_revenue: 'Won deals with a close date inside the period.',
     rev_by_owner: 'Revenue by month and owner', toggle_series: 'Click a name to show or hide it.',

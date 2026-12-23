@@ -32,7 +32,7 @@
   const loc = () => (prefs.lang === 'en' ? 'en-US' : C.locale);
   const money = (n, compact) => {
     try {
-      return new Intl.NumberFormat(loc(), { style: 'currency', currency: prefs.currency, notation: compact ? 'compact' : 'standard', maximumFractionDigits: compact && Math.abs(n) >= 1000 ? 1 : 0 }).format(n);
+      return new Intl.NumberFormat(loc(), { style: 'currency', currency: prefs.currency, notation: compact ? 'compact' : 'standard', maximumFractionDigits: compact && Math.abs(n) >= 1000 ? 1 : 0 }).format(n).replace(/(\d)(\s?)K\b/, '$1$2k'); // es-AR writes 9 K but 43 k: keep one style
     } catch (e) { return Math.round(n) + ' ' + prefs.currency; }
   };
   const num = (n) => new Intl.NumberFormat(loc()).format(Math.round(n));
@@ -329,6 +329,7 @@
     const monthTip = (i) => {
       const mk = months[i], v = wonSeries[i], prev = prevOf(i);
       const rows = [['var(--accent)', t('won'), `<b>${money(v)}</b>`], [null, t('deals_won'), num(wonIn(mk).length)]];
+      if (mk === thisMonth) rows.unshift([null, t('in_progress_tip'), `${num(today.getDate())} / ${num(new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate())} ${t('days')}`]);
       if (prev) rows.push([null, t('vs_last'), deltaSpan(v >= prev, pct(Math.abs((v - prev) / prev)))]);
       if (mk === thisMonth) rows.push(['var(--info)', t('forecast'), money(forecast)]);
       rows.push(['var(--warn)', t('goal'), pct(v / target)]);
@@ -369,7 +370,7 @@
         <div class="card card-pad">
           <div class="card-head"><h3>${t('rev_chart')}</h3><div class="card-tools">${legend}${seg('dashRange', [[6, '6M'], [12, '12M']], ui.dashRange, 'sm')}</div></div>
           ${chart((w) => CH.line({ width: w, height: 286, labels: months.map(monthLabel), fmtAxis: (v) => money(v, true), goal: { value: target, label: t('goal') },
-              series: [{ values: fcSeries, color: 'var(--info)', dash: true }, { values: wonSeries, color: 'var(--accent)', fill: true }],
+              series: [{ values: fcSeries, color: 'var(--info)', dash: true }, { values: wonSeries, color: 'var(--accent)', fill: true, openEnd: t('in_progress') }],
               tips: monthTip, act: (i) => 'month:' + months[i] }))}
           <p class="hint">${ic('info', 14)} ${t('chart_hint')}</p>
         </div>
@@ -717,9 +718,10 @@
     const S = stats(cur), Sp = stats(prev), hasPrev = prev.some((d) => d.stage === 'won');
     const dl = (a, b, kind) => {
       if (!hasPrev || a == null || b == null || (kind !== 'pts' && !b)) return `<span class="muted">${t('no_prev')}</span>`;
-      if (kind === 'pts') { const v = Math.round((a - b) * 100); return `${deltaSpan(v >= 0, `${Math.abs(v)} ${t('pts')}`)} ${t('vs_prev')}`; }
+      const vsPrev = t('vs_prev_n').replace('{n}', P);
+      if (kind === 'pts') { const v = Math.round((a - b) * 100); return `${deltaSpan(v >= 0, `${Math.abs(v)} ${t('pts')}`)} ${vsPrev}`; }
       const r = (a - b) / b;
-      return `<span class="${(kind === 'inv' ? r <= 0 : r >= 0) ? 'up' : 'down'}">${r >= 0 ? '▲' : '▼'} ${pct(Math.abs(r))}</span> ${t('vs_prev')}`;
+      return `<span class="${(kind === 'inv' ? r <= 0 : r >= 0) ? 'up' : 'down'}">${r >= 0 ? '▲' : '▼'} ${pct(Math.abs(r))}</span> ${vsPrev}`;
     };
     const kpi = (label, help, icon, value, fmt, sub) => `<div class="card kpi"><div class="kpi-top"><span>${label}</span><span class="ico" ${helpTip(label, help)}>${ic(icon)}</span></div>
       <div class="kpi-val"${value == null ? '' : ` data-count="${value}" data-fmt="${fmt}"`}>${value == null ? '—' : FMT[fmt](value)}</div><div class="kpi-sub">${sub}</div></div>`;
@@ -774,14 +776,14 @@
       `${seg('rPeriod', [[3, '3M'], [6, '6M'], [12, '12M']], ui.rPeriod)}<select id="rOwner" aria-label="${t('owner')}"><option value="all">${t('owner')}: ${t('all')}</option>${team().map((o) => `<option ${ui.rOwner === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`) +
       `<div class="kpis">
         ${kpi(t('rep_revenue'), t('help_rep_revenue'), 'money', S.rev, 'money', dl(S.rev, Sp.rev))}
-        ${kpi(t('rep_win'), t('help_rep_win'), 'trophy', S.wr, 'pct', dl(S.wr, Sp.wr, 'pts'))}
+        ${kpi(`${t('rep_win')} · ${t('last_n_months').replace('{n}', P)}`, t('help_rep_win'), 'trophy', S.wr, 'pct', dl(S.wr, Sp.wr, 'pts'))}
         ${kpi(t('rep_avg'), t('help_rep_avg'), 'target', S.avg, 'money', dl(S.avg, Sp.avg))}
         ${kpi(t('rep_cycle'), t('help_rep_cycle'), 'clock', S.cycle, 'days', dl(S.cycle, Sp.cycle, 'inv'))}
       </div>
       <div class="card card-pad mb">
         <div class="card-head"><h3>${t('rev_by_owner')}</h3><div class="legend toggles">${owners.map((o, j) => `<button class="lg-btn ${ui.rHidden.has(j) ? 'off' : ''}" data-act="series:${j}"><i style="background:${ownerColor(o)}"></i>${esc(o)}</button>`).join('')}</div></div>
         ${chart((w) => CH.bars({ width: w, height: 280, labels: months.map(monthLabel), keys: owners.map((o) => ({ name: o, color: ownerColor(o) })), rows, hidden: ui.rHidden, fmtAxis: (v) => money(v, true), fmtVal: (v) => money(v, true), tips: barTip, act: (i) => 'month:' + months[i] }))}
-        <p class="hint">${ic('info', 14)} ${t('toggle_series')}</p>
+        <p class="hint">${ic('info', 14)} ${t('toggle_series')}${months.includes(thisMonth) ? ` · ${monthLabel(thisMonth)}: ${t('in_progress')}` : ''}</p>
       </div>
       <div class="grid g-3">
         <div class="card card-pad"><div class="card-head"><h3>${t('conversion')}</h3><span class="muted sm">${t('conv_sub')}</span></div>${created.length ? CH.funnel(fnRows) : empty(t('no_data'))}</div>
@@ -1305,12 +1307,24 @@
     return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.2 ? '#0b1f1d' : '#ffffff';
   };
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  // Optional demo bar (config.js `demo`): says it is sample data, offers a reset and a way back.
+  function renderDemoBar() {
+    const D = C.demo;
+    let bar = $('#demoBar');
+    if (!D) { if (bar) bar.remove(); document.documentElement.classList.remove('demo-on'); return; }
+    if (!bar) { bar = document.createElement('div'); bar.id = 'demoBar'; bar.className = 'demo-bar'; document.body.prepend(bar); }
+    document.documentElement.classList.add('demo-on');
+    const back = (prefs.lang === 'en' ? D.backEn : D.back) || D.back;
+    bar.innerHTML = `<span class="demo-tag">${t('demo_tag')}</span><span class="demo-txt">${t('demo_txt')}</span>
+      <button type="button" data-act="reset">${t('demo_reset')}</button>${back ? `<span class="demo-sp"></span><a class="demo-back" href="${esc(back)}">${t('demo_back')}</a>` : ''}`;
+  }
   function applyBrand() {
     const root = document.documentElement;
     root.dataset.theme = prefs.theme;
     root.style.setProperty('--accent', prefs.accent);
     root.style.setProperty('--accent-ink', inkFor(prefs.accent));
     root.lang = prefs.lang;
+    renderDemoBar();
     $('#brandName').textContent = prefs.brand;
     $('#companyName').textContent = prefs.company;
     $('#logo').textContent = (prefs.brand.trim()[0] || 'C').toUpperCase();
@@ -1327,7 +1341,7 @@
     $('#userBtn').setAttribute('data-tip', CH.tip(C.user.name, [], `${esc(tr(C.user.role))} · ${esc(prefs.company)}`));
     $('#palIc').innerHTML = ic('search', 18);
     $('#newBtn').innerHTML = `${ic('plus')} <span class="lbl">${t('new')}</span> ${ic('chevD', 14)}`;
-    document.title = `${t(route())} · ${prefs.brand}`;
+    document.title = `${t(route())} · ${prefs.brand}${C.demo ? ' · Demo' : ''}`;
   }
   function renderHeader() {
     const r = route();

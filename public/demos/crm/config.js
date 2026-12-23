@@ -27,4 +27,6 @@ window.CRM_CONFIG = {
     { id: 'lost',        es: 'Perdido',     en: 'Lost',        prob: 0,   color: 'var(--bad)' },
   ],
   monthlyTarget: 120000,      // revenue goal shown on the dashboard
+  // Demo bar on top (sample-data note, reset, link back). Set to null for a client.
+  demo: { back: '/', backEn: '/en/' },
 };
